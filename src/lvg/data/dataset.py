@@ -4,6 +4,7 @@ HAM10000 dataset and dataloaders for one CV fold.
 
 import random
 from pathlib import Path
+from typing import Any
 
 import albumentations as A
 import numpy as np
@@ -56,11 +57,21 @@ def seed_worker(_worker_id: int) -> None:
     random.seed(seed)
 
 
-def build_dataloaders(config: ExperimentConfig) -> dict[str, DataLoader]:
+class HAM10kLoader(DataLoader[tuple[torch.Tensor, int]]):
+    """
+    HAM10kDataset Loader
+    """
+
+    def __init__(self, dataset: HAM10kDataset, **kwargs: Any) -> None:
+        super().__init__(dataset, **kwargs)
+        self.frame = dataset.frame
+
+
+def build_dataloaders(config: ExperimentConfig) -> dict[str, HAM10kLoader]:
     """
     TrVTe loaders for config.data.fold.
 
-    Tr is shuffled, V & Te batches follow the row order of loader.dataset.frame.
+    Tr is shuffled, V & Te batches follow the row order of loader.frame.
 
     :param config: experiment config
     :return: dict of DLs coded bz name
@@ -72,7 +83,7 @@ def build_dataloaders(config: ExperimentConfig) -> dict[str, DataLoader]:
     # TODO: wire transforms @alenjurina, @antoniotolic #5
     transform = A.Compose([A.NoOp(), ToTensorV2()])
     return {
-        name: DataLoader(
+        name: HAM10kLoader(
             HAM10kDataset(frame, root, transform, config.data.use_mask),
             batch_size=config.train.batch_size,
             shuffle=name == "train",

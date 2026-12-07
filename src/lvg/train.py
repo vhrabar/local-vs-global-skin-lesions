@@ -15,6 +15,7 @@ from torch.utils.data import DataLoader
 
 from lvg.config import ExperimentConfig
 from lvg.data.class_weights import class_weights
+from lvg.data.dataset import HAM10kLoader
 from lvg.run import append_history, save_predictions
 
 OPTIMIZERS = {"adamw": torch.optim.AdamW}
@@ -145,14 +146,13 @@ def fit(
 
 
 def predict(
-    model: nn.Module, loader: DataLoader, frame: pl.DataFrame, criterion: nn.Module, device: torch.device, path: Path
+    model: nn.Module, loader: HAM10kLoader, criterion: nn.Module, device: torch.device, path: Path
 ) -> tuple[float, np.ndarray, np.ndarray]:
     """
     Evaluate an unshuffled loader and write per-image predictions to path.
 
-    :param frame: images in loader order, e.g. HAM10kDataset.frame
     :return: (ML per image, softmax probs, labels) in load ord.
     """
     loss, proba, y_true = evaluate(model, loader, criterion, device)
-    save_predictions(path, frame, proba, y_true)
+    save_predictions(path, loader.frame, proba, y_true)
     return loss, proba, y_true

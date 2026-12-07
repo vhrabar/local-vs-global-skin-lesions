@@ -23,4 +23,4 @@ amp = true
 # none | inverse | sqrt_inverse | effective_number
 class_weights = "none"
 early_stopping_patience = 7
-deterministic = true
+deterministic = false
