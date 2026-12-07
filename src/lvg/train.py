@@ -15,6 +15,7 @@ from torch.utils.data import DataLoader
 
 from lvg.config import ExperimentConfig
 from lvg.data.class_weights import class_weights
+from lvg.run import append_history, save_predictions
 
 OPTIMIZERS = {"adamw": torch.optim.AdamW}
 
@@ -106,10 +107,17 @@ def fit(
     out_dir: Path,
 ) -> list[dict[str, float]]:
     """
-    Traim lop with checkpointing
+    Train loop with checkpointing. Each epoch is appended to out_dir/history.csv as it finishes.
 
     TODO: early stopping & best pt selecion after metrics in #6
 
+    :param device:
+    :param criterion:
+    :param val_loader:
+    :param train_loader:
+    :param model:
+    :param config:
+    :param out_dir: run directory from lvg.run.create_run_dir
     :return: one dict per epoch
     """
     optimizer = build_optimizer(config, model)
@@ -124,13 +132,27 @@ def fit(
         torch.save(model.state_dict(), out_dir / "last.pt")
         end = time.perf_counter()
 
-        history.append(
-            {
-                "epoch": epoch,
-                "train_loss": train_loss,
-                "val_loss": val_loss,
-                "lr": optimizer.param_groups[0]["lr"],
-                "seconds": end - start,
-            }
-        )
+        row = {
+            "epoch": epoch,
+            "train_loss": train_loss,
+            "val_loss": val_loss,
+            "lr": optimizer.param_groups[0]["lr"],
+            "seconds": end - start,
+        }
+        append_history(out_dir, row)
+        history.append(row)
     return history
+
+
+def predict(
+    model: nn.Module, loader: DataLoader, frame: pl.DataFrame, criterion: nn.Module, device: torch.device, path: Path
+) -> tuple[float, np.ndarray, np.ndarray]:
+    """
+    Evaluate an unshuffled loader and write per-image predictions to path.
+
+    :param frame: images in loader order, e.g. HAM10kDataset.frame
+    :return: (ML per image, softmax probs, labels) in load ord.
+    """
+    loss, proba, y_true = evaluate(model, loader, criterion, device)
+    save_predictions(path, frame, proba, y_true)
+    return loss, proba, y_true
