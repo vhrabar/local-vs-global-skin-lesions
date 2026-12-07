@@ -20,6 +20,49 @@
 | Antonio Tolić | [@antoniotolic](https://github.com/antoniotolic)   | Team Member | [EDA](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/3), [Augmentation](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/5), [ResNets](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/10), [Report](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/13)                                                                                                                                                                                                                                                                       |
 | Roko Vrdoljak | [@Rolex134](https://github.com/Rolex134)           | Team Member | [EDA](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/3), [Experiment framework](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/4), [Evaluation metrics](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/6), [Efficiency metrics](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/7), [ViT-S/16](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/9), [ResNets](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/10), [Report](https://github.com/vhrabar/local-vs-global-skin-lesions/issues/13) |
 
+## Usage
+
+```bash
+uv run lvg {train,validate,predict} [options] [section.key=value ...]
+```
+
+| Group      | Param                | Default                     | Description                                              |
+|------------|---------------------------|-----------------------------|----------------------------------------------------------|
+| all        | `--device`                | auto                        | `cuda:index` (NVIDIA / AMD), `mps` (Apple) or `cpu` (Any)                                   |
+| `train`    | `--config`                | `configs/base.toml`         | Base config                                              |
+|            | `--runs-root`             | `runs`                      | Parent directory of runs                                 |
+|            | `--force`                 | off                         | Rerun an existing run                                |
+| `validate`, `predict` | `--run`        | required                    | Run directory                                            |
+|            | `--checkpoint`            | `last`                      | `last` or `best`                                         |
+| `predict`  | `--split`                 | `test`                      | `val` or `test`                                          |
+|            | `--output`                | `<run>/predictions_<split>.csv` | Predictions file                                     |
+| `data.`    | `root`                    | `$LVG_DATA_ROOT` or `data`  | Dataset directory                                        |
+|            | `split_file`, `fold`      | 5-fold split, `0`           | Split CSV and validation fold                            |
+|            | `image_size`, `use_mask`  | `224`, `false`              | Input size, lesion mask as 4th channel                   |
+|            | `num_workers`             | `4`                         | DataLoader workers                                       |
+| `model.`   | `name`, `pretrained`      | `resnet18`, `true`          | Registered model, ImageNet init                          |
+| `train.`   | `seed`, `deterministic`   | `0`, `false`                 | Seed and deterministic algorithms                        |
+|            | `epochs`, `batch_size`    | `30`, `64`                  |                                                          |
+|            | `optimizer`, `lr`, `weight_decay` | `adamw`, `3e-4`, `0.05` |                                                       |
+|            | `warmup_epochs`, `grad_clip`, `amp` | `2`, `1.0`, `true`  | Linear warmup then cosine, AMP on CUDA only              |
+|            | `class_weights`           | `none`                      | `none`, `inverse`, `sqrt_inverse`, `effective_number`    |
+|            | `early_stopping_patience` | `7`                         | Epochs without val improvement                           |
+
+### Options
+
+| Parameter             | Value              | Meaning                                                         |
+|-----------------------|--------------------|-----------------------------------------------------------------|
+| `model.name`          | `resnet18`, …      | TODO: ResNets (TODO #10)                                             |
+|                       | `vit_s16`          | TODO: ViT-S/16 (TODO #9)                                             |
+|                       | `unet`             | TODO: U-Net (TODO #8)                                                |
+|                       | `stub`             | Constant-output faux model for tests             |
+| `model.pretrained`    | `true` / `false`   | ImageNet weights / random init                                  |
+| `data.use_mask`       | `true` / `false`   | RGB + lesion mask (4 channels) / RGB only                       |
+| `train.optimizer`     | `adamw`            | AdamW                                                           |
+| `train.class_weights` | `none`             | Unweighted cross-entropy                                        |
+|                       | `inverse`          | `1 / n_c`                                                       |
+|                       | `sqrt_inverse`     | `1 / sqrt(n_c)`                                                 |
+|                       | `effective_number` | `(1 - beta) / (1 - beta^n_c)`, `beta` = 0.999                              |
 
 ## License
 This project is licensed under the [MIT](LICENSE) license.
