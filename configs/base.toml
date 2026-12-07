@@ -17,7 +17,6 @@ batch_size = 64
 optimizer = "adamw"
 lr = 3e-4
 weight_decay = 0.05
-scheduler = "cosine"
 warmup_epochs = 2
 grad_clip = 1.0
 amp = true

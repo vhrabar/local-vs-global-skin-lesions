@@ -37,7 +37,6 @@ class TrainConfig:
     optimizer: str
     lr: float
     weight_decay: float
-    scheduler: str
     warmup_epochs: int
     grad_clip: float
     amp: bool
