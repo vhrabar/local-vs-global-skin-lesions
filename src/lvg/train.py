@@ -2,6 +2,9 @@
 Training and evaluation loop.
 """
 
+import time
+from pathlib import Path
+
 import numpy as np
 import polars as pl
 import torch
@@ -91,3 +94,43 @@ def evaluate(
         targets.append(labels.cpu())
     proba, y_true = torch.cat(probs).numpy(), torch.cat(targets).numpy()
     return total / len(y_true), proba, y_true
+
+
+def fit(
+    config: ExperimentConfig,
+    model: nn.Module,
+    train_loader: DataLoader,
+    val_loader: DataLoader,
+    criterion: nn.Module,
+    device: torch.device,
+    out_dir: Path,
+) -> list[dict[str, float]]:
+    """
+    Traim lop with checkpointing
+
+    TODO: early stopping & best pt selecion after metrics in #6
+
+    :return: one dict per epoch
+    """
+    optimizer = build_optimizer(config, model)
+    scheduler = build_scheduler(config, optimizer, len(train_loader))
+    scaler = torch.amp.GradScaler(device.type, enabled=config.train.amp and device.type == "cuda")
+
+    history = []
+    for epoch in range(config.train.epochs):
+        start = time.perf_counter()
+        train_loss = train_one_epoch(model, train_loader, criterion, optimizer, scheduler, scaler, device, config.train.grad_clip)
+        val_loss, _, _ = evaluate(model, val_loader, criterion, device)
+        torch.save(model.state_dict(), out_dir / "last.pt")
+        end = time.perf_counter()
+
+        history.append(
+            {
+                "epoch": epoch,
+                "train_loss": train_loss,
+                "val_loss": val_loss,
+                "lr": optimizer.param_groups[0]["lr"],
+                "seconds": end - start,
+            }
+        )
+    return history
