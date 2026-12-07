@@ -1,0 +1,27 @@
+[data]
+root = ""
+split_file = "splits/ham10k_lesion_5fold_seed42.csv"
+fold = 0
+image_size = 224
+use_mask = false
+num_workers = 4
+
+[model]
+name = "resnet18"
+pretrained = true
+
+[train]
+seed = 0
+epochs = 30
+batch_size = 64
+optimizer = "adamw"
+lr = 3e-4
+weight_decay = 0.05
+scheduler = "cosine"
+warmup_epochs = 2
+grad_clip = 1.0
+amp = true
+# none | inverse | sqrt_inverse | effective_number
+class_weights = "none"
+early_stopping_patience = 7
+deterministic = true

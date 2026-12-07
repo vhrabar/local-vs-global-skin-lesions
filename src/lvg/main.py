@@ -1,12 +1,11 @@
 import os
 import random
 from argparse import ArgumentParser, Namespace
-from pathlib import Path
 
 import numpy as np
 import torch
 
-DATA_ROOT = "kaggle/input/blablabla/" if Path("kaggle/input/blablabla/").exists() else "data/"
+from lvg.config import resolve_data_root
 
 
 def set_seeds(seed: int, deterministic: bool = True) -> None:
@@ -54,7 +53,7 @@ def main() -> None:
     set_seeds(args.seed)
     device = resolve_device(args.device)
     print(f"device: {device}")
-    print(f"data: {DATA_ROOT}")
+    print(f"data: {resolve_data_root()}")
 
 
 if __name__ == "__main__":
