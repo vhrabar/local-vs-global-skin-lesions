@@ -16,6 +16,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from lvg.config import ExperimentConfig
 from lvg.data.split import CLASSES, select_fold
+from lvg.data.transforms import get_train_transform, get_eval_transform
 
 IMAGE_GLOB = "HAM10000_images_part_*/*.jpg"
 MASK_DIR = "HAM10000_segmentations_lesion_tschandl"
@@ -81,10 +82,14 @@ def build_dataloaders(config: ExperimentConfig) -> dict[str, HAM10kLoader]:
     generator = torch.Generator().manual_seed(config.train.seed)
 
     # TODO: wire transforms @alenjurina, @antoniotolic #5
-    transform = A.Compose([A.NoOp(), ToTensorV2()])
+    transforms = {
+        "train": get_train_transform(config),
+        "val": get_eval_transform(config),
+        "test": get_eval_transform(config)
+    }
     return {
         name: HAM10kLoader(
-            HAM10kDataset(frame, root, transform, config.data.use_mask),
+            HAM10kDataset(frame, root, transforms[name], config.data.use_mask),
             batch_size=config.train.batch_size,
             shuffle=name == "train",
             num_workers=config.data.num_workers,
