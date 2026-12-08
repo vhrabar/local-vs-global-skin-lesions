@@ -16,7 +16,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from lvg.config import ExperimentConfig
 from lvg.data.split import CLASSES, select_fold
-from lvg.data.transforms import get_train_transform, get_eval_transform
+from lvg.data.augmentations import get_train_transform, get_eval_transform
 
 IMAGE_GLOB = "HAM10000_images_part_*/*.jpg"
 MASK_DIR = "HAM10000_segmentations_lesion_tschandl"

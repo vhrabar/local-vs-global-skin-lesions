@@ -5,7 +5,7 @@ from PIL import Image
 from lvg.config import load_config
 from lvg.data.dataset import build_dataloaders
 from lvg.data.split import CLASSES
-from lvg.data.transforms import IMAGENET_MEAN, IMAGENET_STD, HAM10000_MEAN, HAM10000_STD
+from lvg.data.augmentations import IMAGENET_MEAN, IMAGENET_STD, HAM10000_MEAN, HAM10000_STD
 
 def denormalize(image, pretrained: bool):
     """

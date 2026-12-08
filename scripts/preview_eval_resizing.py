@@ -6,7 +6,7 @@ from PIL import Image
 from lvg.config import load_config
 from lvg.data.dataset import build_dataloaders
 from lvg.data.split import CLASSES
-from lvg.data.transforms import get_resize_transforms
+from lvg.data.augmentations import get_resize_transforms
 
 def main():
     config = load_config(Path("configs/base.toml"), overrides=["data.num_workers=0"])
