@@ -12,6 +12,7 @@ from lvg.data.dataset import HAM10kLoader, build_dataloaders
 from lvg.models import build_model
 from lvg.run import CONFIG_FILE, RUNS_ROOT, create_run_dir
 from lvg.train import build_criterion, evaluate, fit, predict
+from lvg.benchmark import run_benchmark, save_benchmark, format_benchmark
 
 DEFAULT_CONFIG = Path("configs/base.toml")
 
@@ -82,7 +83,10 @@ def train(args: Namespace) -> None:
     print(f"run: {run_dir}  device: {device}")
 
     fit(config, model, loaders["train"], loaders["val"], criterion, device, run_dir)
+    results = run_benchmark(config=config, device=device, inference_batch_size=64)
+    save_benchmark(results, run_dir / "benchmark.json")
 
+    print(format_benchmark(results))
     # TODO: reload best.pt after metrics and CV are implemented
     loss, _, _ = predict(model, loaders["test"], criterion, device, run_dir / "predictions_test.csv")
     print(f"test loss: {loss:.4f}")
