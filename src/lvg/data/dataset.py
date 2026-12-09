@@ -10,13 +10,12 @@ import albumentations as A
 import numpy as np
 import polars as pl
 import torch
-from albumentations.pytorch import ToTensorV2
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
 from lvg.config import ExperimentConfig
+from lvg.data.augmentations import get_eval_transform, get_train_transform
 from lvg.data.split import CLASSES, select_fold
-from lvg.data.augmentations import get_train_transform, get_eval_transform
 
 IMAGE_GLOB = "HAM10000_images_part_*/*.jpg"
 MASK_DIR = "HAM10000_segmentations_lesion_tschandl"
@@ -82,11 +81,7 @@ def build_dataloaders(config: ExperimentConfig) -> dict[str, HAM10kLoader]:
     generator = torch.Generator().manual_seed(config.train.seed)
 
     # TODO: wire transforms @alenjurina, @antoniotolic #5
-    transforms = {
-        "train": get_train_transform(config),
-        "val": get_eval_transform(config),
-        "test": get_eval_transform(config)
-    }
+    transforms = {"train": get_train_transform(config), "val": get_eval_transform(config), "test": get_eval_transform(config)}
     return {
         name: HAM10kLoader(
             HAM10kDataset(frame, root, transforms[name], config.data.use_mask),

@@ -1,11 +1,14 @@
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
+
 from lvg.config import load_config
+from lvg.data.augmentations import HAM10000_MEAN, HAM10000_STD, IMAGENET_MEAN, IMAGENET_STD
 from lvg.data.dataset import build_dataloaders
 from lvg.data.split import CLASSES
-from lvg.data.augmentations import IMAGENET_MEAN, IMAGENET_STD, HAM10000_MEAN, HAM10000_STD
+
 
 def denormalize(image, pretrained: bool):
     """
@@ -27,6 +30,7 @@ def denormalize(image, pretrained: bool):
 
     return (image * std + mean).clamp(0, 1)
 
+
 def main():
     config = load_config(Path("configs/base.toml"), overrides=["data.num_workers=0"])
 
@@ -35,10 +39,10 @@ def main():
 
     num_augmentations = 4
 
-    fig, axes = plt.subplots(len(CLASSES), num_augmentations + 1, figsize=(15, 20))
+    fig, axes = plt.subplots(len(CLASSES), num_augmentations + 1, figsize=(15, 20))  # noqa: RUF059
 
     for row, class_name in enumerate(CLASSES):
-        index = np.random.choice(np.where(np.array(dataset.labels) == row)[0])
+        index = np.random.choice(np.where(np.array(dataset.labels) == row)[0])  # noqa: NPY002
 
         image_id = dataset.image_ids[index]
         path = dataset.image_paths[image_id]
@@ -50,7 +54,7 @@ def main():
         axes[row, 0].axis("off")
 
         for col in range(1, num_augmentations + 1):
-            image, label = dataset[index]
+            image, label = dataset[index]  # noqa: RUF059
             image = denormalize(image[:3], config.model.pretrained)
 
             axes[row, col].imshow(image.permute(1, 2, 0))

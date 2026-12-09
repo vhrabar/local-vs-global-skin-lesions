@@ -157,9 +157,7 @@ def measure_latency(model: nn.Module, in_channels: int, device: torch.device, it
     }
 
 
-def measure_training_step(
-    model: nn.Module, config: ExperimentConfig, in_channels: int, device: torch.device
-) -> dict[str, Any]:
+def measure_training_step(model: nn.Module, config: ExperimentConfig, in_channels: int, device: torch.device) -> dict[str, Any]:
     """
     Peak VRAM of one training step and median step time at config.train.batch_size.
 

@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+
 import torch
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -7,14 +8,12 @@ SRC_PATH = PROJECT_ROOT / "src"
 
 sys.path.insert(0, str(SRC_PATH))
 
-from lvg.config import load_config
-from lvg.benchmark import run_benchmark, save_benchmark, format_benchmark
+from lvg.benchmark import format_benchmark, run_benchmark, save_benchmark  # noqa: E402
+from lvg.config import load_config  # noqa: E402
 
 config = load_config(Path("configs/base.toml"))
 
-device = torch.device(
-    "cuda" if torch.cuda.is_available() else "cpu"
-)
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 print(f"Testing on: {device}")
 

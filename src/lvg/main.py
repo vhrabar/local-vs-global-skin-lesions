@@ -7,12 +7,12 @@ import numpy as np
 import torch
 from torch import nn
 
+from lvg.benchmark import format_benchmark, run_benchmark, save_benchmark
 from lvg.config import ExperimentConfig, load_config
 from lvg.data.dataset import HAM10kLoader, build_dataloaders
 from lvg.models import build_model
 from lvg.run import CONFIG_FILE, RUNS_ROOT, create_run_dir
 from lvg.train import build_criterion, evaluate, fit, predict
-from lvg.benchmark import run_benchmark, save_benchmark, format_benchmark
 
 DEFAULT_CONFIG = Path("configs/base.toml")
 

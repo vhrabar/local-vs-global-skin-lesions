@@ -1,12 +1,15 @@
 from pathlib import Path
-import matplotlib.pyplot as plt
+
 import albumentations as A
+import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
+
 from lvg.config import load_config
+from lvg.data.augmentations import get_resize_transforms
 from lvg.data.dataset import build_dataloaders
 from lvg.data.split import CLASSES
-from lvg.data.augmentations import get_resize_transforms
+
 
 def main():
     config = load_config(Path("configs/base.toml"), overrides=["data.num_workers=0"])
@@ -17,10 +20,10 @@ def main():
 
     methods = ["squash", "center_crop", "resize_and_pad"]
 
-    fig, axes = plt.subplots(len(CLASSES), len(methods) + 1, figsize=(12, 20))
+    fig, axes = plt.subplots(len(CLASSES), len(methods) + 1, figsize=(12, 20))  # noqa: RUF059
 
     for row, class_name in enumerate(CLASSES):
-        index = np.random.choice(np.where(np.array(dataset.labels) == row)[0])
+        index = np.random.choice(np.where(np.array(dataset.labels) == row)[0])  # noqa: NPY002
 
         image_id = dataset.image_ids[index]
         path = dataset.image_paths[image_id]
