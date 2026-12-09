@@ -35,7 +35,7 @@ def main():
         axes[row, 0].axis("off")
 
         for col, method in enumerate(methods, start=1):
-            transform = A.Compose(get_resize_transforms(size, method))
+            transform = A.Compose([*get_resize_transforms(size, method)])
             image = transform(image=original)["image"]
 
             axes[row, col].imshow(image)

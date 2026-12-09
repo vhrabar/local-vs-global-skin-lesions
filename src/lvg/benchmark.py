@@ -196,7 +196,7 @@ def training_time(run_dir: Path) -> dict[str, float]:
     seconds = pl.read_csv(run_dir / HISTORY_FILE)["seconds"]
     return {
         "epochs": len(seconds),
-        "train_seconds_per_epoch": float(seconds.mean()),
+        "train_seconds_per_epoch": float(seconds.to_numpy().mean()),
         "train_seconds_total": float(seconds.sum()),
     }
 

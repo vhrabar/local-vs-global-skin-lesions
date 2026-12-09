@@ -62,6 +62,8 @@ class HAM10kLoader(DataLoader[tuple[torch.Tensor, int]]):
     HAM10kDataset Loader
     """
 
+    dataset: HAM10kDataset  # pyrefly: ignore[bad-override-mutable-attribute]
+
     def __init__(self, dataset: HAM10kDataset, **kwargs: Any) -> None:
         super().__init__(dataset, **kwargs)
         self.frame = dataset.frame

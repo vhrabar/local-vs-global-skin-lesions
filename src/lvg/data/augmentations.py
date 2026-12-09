@@ -78,6 +78,7 @@ def get_resize_transforms(size: int, method: str) -> list[A.BasicTransform]:
     :param size: target image size
     :param method: resizing method
     :return: list of resizing transforms
+    :raises: ValueError
     """
     if method == "squash":
         return [A.Resize(height=size, width=size, interpolation=cv2.INTER_AREA)]
@@ -85,6 +86,8 @@ def get_resize_transforms(size: int, method: str) -> list[A.BasicTransform]:
         return [A.SmallestMaxSize(max_size=size, interpolation=cv2.INTER_AREA), A.CenterCrop(height=size, width=size)]
     if method == "resize_and_pad":
         return [A.LongestMaxSize(max_size=size, interpolation=cv2.INTER_AREA), A.PadIfNeeded(min_height=size, min_width=size)]
+    else:
+        raise ValueError(f"invalid: {method}")
 
 
 def get_eval_transform(config: ExperimentConfig, method: str = "resize_and_pad") -> A.Compose:
