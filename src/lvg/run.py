@@ -1,8 +1,10 @@
 """
 Layout of runs/<run_name>/:
     config.toml                 resolved config, loadable with lvg.config.load_config
-    history.csv                 one row per epoch
+    history.csv                 one row per epoch, with val metrics
+    last.pt, best.pt            final weights, weights with best val macro-F1
     predictions_<split>.csv     image_id, lesion_id, dx, y_true and one probability per class
+    evaluation_<split>.json     metrics, lesion-level bootstrap CIs, per-source metrics
 """
 
 import csv
@@ -78,7 +80,7 @@ def _toml_value(value: Any) -> str:
     raise TypeError(f"unsupported TOML value: {value!r}")
 
 
-def append_history(run_dir: Path, row: Mapping[str, float]) -> None:
+def append_history(run_dir: Path, row: Mapping[str, float | bool | None]) -> None:
     """
     Append one epoch to history.csv, writing the header on the first call.
 

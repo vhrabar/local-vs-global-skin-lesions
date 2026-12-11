@@ -13,7 +13,7 @@
 ## Usage
 
 ```bash
-uv run lvg {train,validate,predict} [options] [section.key=value ...]
+uv run --group <cpu/cuda/rocm> lvg {train,validate,predict,evaluate,export,compare} [options] [section.key=value ...]
 ```
 
 | Group      | Param                | Default                     | Description                                              |
@@ -22,10 +22,17 @@ uv run lvg {train,validate,predict} [options] [section.key=value ...]
 | `train`    | `--config`                | `configs/base.toml`         | Base config                                              |
 |            | `--runs-root`             | `runs`                      | Parent directory of runs                                 |
 |            | `--force`                 | off                         | Rerun an existing run                                |
-| `validate`, `predict` | `--run`        | required                    | Run directory                                            |
-|            | `--checkpoint`            | `last`                      | `last` or `best`                                         |
-| `predict`  | `--split`                 | `test`                      | `val` or `test`                                          |
-|            | `--output`                | `<run>/predictions_<split>.csv` | Predictions file                                     |
+| `train`, `evaluate`, `compare` | `--n-boot` | `1000`                   | Lesion-level bootstrap resamples                         |
+| `evaluate`, `compare` | `--bootstrap-seed` | `42`                     | Bootstrap RNG seed                                       |
+| `validate`, `predict`, `evaluate` | `--run` | required                 | Run directory                                            |
+| `validate`, `predict` | `--checkpoint` | `best`                      | `best` (best val macro-F1) or `last`                     |
+| `predict`, `evaluate`, `export`, `compare` | `--split` | `test`       | `val` or `test`                                          |
+| `predict`  | `--output`                | `<run>/predictions_<split>.csv` | Predictions file                                     |
+| `export`   | `--runs-root`             | `runs`                      | Parent directory of evaluated runs                       |
+|            | `--output`                | `<runs-root>/results_<split>.csv` | Results table, mean/std across seeds             |
+| `compare`  | `--run-a`, `--run-b`      | required                    | Baseline and compared run, reports b − a with 95% CI     |
+|            | `--split-file`            | `data.split_file` of run a  | Split CSV with image sources                             |
+|            | `--output`                | none                        | Optional JSON output                                     |
 | `data.`    | `root`                    | `$LVG_DATA_ROOT` or `data`  | Dataset directory                                        |
 |            | `split_file`, `fold`      | 5-fold split, `0`           | Split CSV and validation fold                            |
 |            | `image_size`, `use_mask`  | `224`, `false`              | Input size, lesion mask as 4th channel                   |
@@ -36,7 +43,7 @@ uv run lvg {train,validate,predict} [options] [section.key=value ...]
 |            | `optimizer`, `lr`, `weight_decay` | `adamw`, `3e-4`, `0.05` |                                                       |
 |            | `warmup_epochs`, `grad_clip`, `amp` | `2`, `1.0`, `true`  | Linear warmup then cosine, AMP on CUDA only              |
 |            | `class_weights`           | `none`                      | `none`, `inverse`, `sqrt_inverse`, `effective_number`    |
-|            | `early_stopping_patience` | `7`                         | Epochs without val improvement                           |
+|            | `early_stopping_patience` | `7`                         | Epochs without val macro-F1 improvement, `0` disables    |
 
 ### Options
 
@@ -53,25 +60,6 @@ uv run lvg {train,validate,predict} [options] [section.key=value ...]
 |                       | `inverse`          | `1 / n_c`                                                       |
 |                       | `sqrt_inverse`     | `1 / sqrt(n_c)`                                                 |
 |                       | `effective_number` | `(1 - beta) / (1 - beta^n_c)`, `beta` = 0.999                              |
-
-
-## Evaluation
-
-Evaluate a saved run without retraining:
-
-```python
-from pathlib import Path
-from lvg.evaluation import evaluate_run, export_results_table
-
-evaluate_run(Path("runs/resnet18_pt_rgb_f0_s0"))
-export_results_table(Path("runs"), Path("runs/results.csv"))
-```
-
-Evaluation results are saved as `evaluation_test.json` in each run directory.
-The CSV contains individual run metrics and mean/std across seeds.
-
-For paired model comparison, use `compare_predictions()` from
-`lvg.evaluation`. Both models must be evaluated on the same images.
 
 
 ## Authors
