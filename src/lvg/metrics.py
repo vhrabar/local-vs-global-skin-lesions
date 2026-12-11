@@ -21,7 +21,7 @@ def classification_metrics(y_true: np.ndarray, proba: np.ndarray) -> dict:
     y_pred = proba.argmax(axis=1)
     recalls = recall_score(y_true, y_pred, labels=LABELS, average=None, zero_division=0)
 
-    per_class_auc = {}
+    per_class_auc: dict[str, float | None] = {}
     for i, dx in enumerate(CLASSES):
         mask = y_true == i
         per_class_auc[dx] = float(roc_auc_score(mask, proba[:, i])) if mask.any() and not mask.all() else None
