@@ -10,6 +10,7 @@ from torch import nn
 from lvg.benchmark import format_benchmark, run_benchmark, save_benchmark
 from lvg.config import ExperimentConfig, load_config
 from lvg.data.dataset import HAM10kLoader, build_dataloaders
+from lvg.metrics import classification_metrics
 from lvg.models import build_model
 from lvg.run import CONFIG_FILE, RUNS_ROOT, create_run_dir
 from lvg.train import build_criterion, evaluate, fit, predict
@@ -95,14 +96,14 @@ def train(args: Namespace) -> None:
 def validate(args: Namespace) -> None:
     device = resolve_device(args.device)
     _, loaders, model, criterion = load_run(args.run, args.checkpoint, args.overrides, device)
-    loss, _, _ = evaluate(model, loaders["val"], criterion, device)
-    # loss, proba, y_true = evaluate(model, loaders["val"], criterion, device)
-    # y_pred = proba.argmax(axis=1)
-    print(f"val loss: {loss:.4f}")
 
-    # TODO: print metrics
-    print("val macro-F1: TODO")
-    print("val balanced accuracy: TODO")
+    loss, proba, y_true = evaluate(model, loaders["val"], criterion, device)
+
+    metrics = classification_metrics(y_true, proba)
+
+    print(f"val loss: {loss:.4f}")
+    print(f"val macro-F1: {metrics['macro_f1']:.4f}")
+    print(f"val balanced accuracy: {metrics['balanced_accuracy']:.4f}")
 
 
 def predict_cmd(args: Namespace) -> None:

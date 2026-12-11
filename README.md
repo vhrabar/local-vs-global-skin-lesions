@@ -54,6 +54,26 @@ uv run lvg {train,validate,predict} [options] [section.key=value ...]
 |                       | `sqrt_inverse`     | `1 / sqrt(n_c)`                                                 |
 |                       | `effective_number` | `(1 - beta) / (1 - beta^n_c)`, `beta` = 0.999                              |
 
+
+## Evaluation
+
+Evaluate a saved run without retraining:
+
+```python
+from pathlib import Path
+from lvg.evaluation import evaluate_run, export_results_table
+
+evaluate_run(Path("runs/resnet18_pt_rgb_f0_s0"))
+export_results_table(Path("runs"), Path("runs/results.csv"))
+```
+
+Evaluation results are saved as `evaluation_test.json` in each run directory.
+The CSV contains individual run metrics and mean/std across seeds.
+
+For paired model comparison, use `compare_predictions()` from
+`lvg.evaluation`. Both models must be evaluated on the same images.
+
+
 ## Authors
 
 | Name          | GitHub                                             | Role        | Responsibilities                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
