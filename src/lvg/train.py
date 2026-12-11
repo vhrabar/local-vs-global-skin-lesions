@@ -16,9 +16,11 @@ from torch.utils.data import DataLoader
 from lvg.config import ExperimentConfig
 from lvg.data.class_weights import class_weights
 from lvg.data.dataset import HAM10kLoader
+from lvg.metrics import classification_metrics
 from lvg.run import append_history, save_predictions
 
 OPTIMIZERS = {"adamw": torch.optim.AdamW}
+SELECTION_METRIC = "macro_f1"
 
 
 def build_criterion(config: ExperimentConfig, train_frame: pl.DataFrame, device: torch.device) -> nn.Module:
@@ -106,42 +108,60 @@ def fit(
     criterion: nn.Module,
     device: torch.device,
     out_dir: Path,
-) -> list[dict[str, float]]:
+) -> list[dict[str, float | bool | None]]:
     """
     Train loop with checkpointing. Each epoch is appended to out_dir/history.csv as it finishes.
 
-    TODO: early stopping & best pt selecion after metrics in #6
-
-    :param device:
-    :param criterion:
-    :param val_loader:
-    :param train_loader:
-    :param model:
     :param config:
+    :param model:
+    :param train_loader:
+    :param val_loader:
+    :param criterion:
+    :param device:
     :param out_dir: run directory from lvg.run.create_run_dir
     :return: one dict per epoch
     """
     optimizer = build_optimizer(config, model)
     scheduler = build_scheduler(config, optimizer, len(train_loader))
     scaler = torch.amp.GradScaler(device.type, enabled=config.train.amp and device.type == "cuda")
+    patience = config.train.early_stopping_patience
 
     history = []
+    best_score = float("-inf")
+    stale = 0
     for epoch in range(config.train.epochs):
         start = time.perf_counter()
         train_loss = train_one_epoch(model, train_loader, criterion, optimizer, scheduler, scaler, device, config.train.grad_clip)
-        val_loss, _, _ = evaluate(model, val_loader, criterion, device)
+        val_loss, proba, y_true = evaluate(model, val_loader, criterion, device)
+        metrics = classification_metrics(y_true, proba)
         torch.save(model.state_dict(), out_dir / "last.pt")
+
+        score = metrics[SELECTION_METRIC]
+        improved = score is not None and score > best_score
+        if improved:
+            best_score, stale = score, 0
+            torch.save(model.state_dict(), out_dir / "best.pt")
+        else:
+            stale += 1
         end = time.perf_counter()
 
         row = {
             "epoch": epoch,
             "train_loss": train_loss,
             "val_loss": val_loss,
+            "val_accuracy": metrics["accuracy"],
+            "val_balanced_accuracy": metrics["balanced_accuracy"],
+            "val_macro_f1": metrics["macro_f1"],
+            "val_macro_auc": metrics["macro_auc"],
+            "best": improved,
             "lr": optimizer.param_groups[0]["lr"],
             "seconds": end - start,
         }
         append_history(out_dir, row)
         history.append(row)
+
+        if patience and stale >= patience:
+            break
     return history
 
 
