@@ -37,9 +37,12 @@ def build_scheduler(config: ExperimentConfig, optimizer: Optimizer, steps_per_ep
     Once per batch.
     """
     warmup, total = config.train.warmup_epochs * steps_per_epoch, config.train.epochs * steps_per_epoch
+    decay = max(total - warmup, 1)
+    if warmup == 0:
+        return CosineAnnealingLR(optimizer, T_max=decay)
     return SequentialLR(
         optimizer,
-        [LinearLR(optimizer, start_factor=1 / warmup, total_iters=warmup), CosineAnnealingLR(optimizer, T_max=total - warmup)],
+        [LinearLR(optimizer, start_factor=1 / warmup, total_iters=warmup), CosineAnnealingLR(optimizer, T_max=decay)],
         milestones=[warmup],
     )
 

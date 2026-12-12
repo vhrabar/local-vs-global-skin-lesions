@@ -93,11 +93,22 @@ def peak_memory_mib(fn: Callable[[], Any], device: torch.device) -> float | None
     return torch.cuda.max_memory_allocated(device) / MIB
 
 
+def processor() -> str:
+    """
+    Override ``platform.processor()`` shenanigans for Linux
+    """
+    if platform.system() == "Linux":
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    return platform.processor()
+
+
 def machine_info(device: torch.device) -> dict[str, Any]:
     info = {
         "device": str(device),
         "torch": torch.__version__,
-        "cpu": platform.processor() or platform.machine(),
+        "cpu": processor() or platform.machine(),
         "cpu_threads": torch.get_num_threads(),
     }
     if device.type == "cuda":
