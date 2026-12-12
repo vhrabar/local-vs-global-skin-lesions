@@ -35,8 +35,9 @@ def build_dataset(config: ExperimentConfig, frame: pl.DataFrame, *, train: bool,
     return HAM10kDataset(frame, Path(config.data.root), transform, use_mask)
 
 
-def measure_loader(dataset: HAM10kDataset, batch_size: int, num_workers: int, warmup: int, batches: int, seed: int) -> tuple[float, float]:
-
+def measure_loader(
+    dataset: HAM10kDataset, batch_size: int, num_workers: int, warmup: int, batches: int, seed: int
+) -> tuple[float, float]:
     """
     Returns : Number of seconds until the first batch arrived, images per second after warmup
     """
@@ -79,7 +80,7 @@ def profile_transforms(config: ExperimentConfig, frame: pl.DataFrame, count: int
     Numbers are the expected cost per image.
     """
 
-    dataset = build_dataset(config, frame, train=True, use_mask=use_mask) # ID -> path to file
+    dataset = build_dataset(config, frame, train=True, use_mask=use_mask)  # ID -> path to file
     rng = np.random.default_rng(seed)
     indices = rng.choice(len(dataset), size=min(count, len(dataset)), replace=False)
 
@@ -119,23 +120,25 @@ def profile_transforms(config: ExperimentConfig, frame: pl.DataFrame, count: int
     lines = ["| step | ms/image | share |", "|---|---:|---:|"]
     lines += [f"| {name} | {1000 * s / n:.2f} | {100 * s / total:.0f}% |" for name, s in rows]
     lines.append(f"| **total (single core)** | **{1000 * total / n:.2f}** | 100% |")
-    
+
     return lines
 
 
 def main() -> None:
     args = parse_args()
-    config = load_config(args.config) # base.toml
+    config = load_config(args.config)  # base.toml
 
     batch_size = args.batch_size or config.train.batch_size
 
-    train_frame = select_fold(pl.read_csv(config.data.split_file), config.data.fold) # (train, val, test)
+    train_frame = select_fold(pl.read_csv(config.data.split_file), config.data.fold)  # (train, val, test)
     train_frame = train_frame[0]
-    
+
     probe = build_dataset(config, train_frame, train=False, use_mask=False)
 
     if not probe.image_paths:
-        raise SystemExit(f"no images under {config.data.root}; download them with scripts/download_ham10k.py --with-segmentations")
+        raise SystemExit(
+            f"no images under {config.data.root}; download them with scripts/download_ham10k.py --with-segmentations"
+        )
     if args.with_mask and not (Path(config.data.root) / MASK_DIR).exists():
         raise SystemExit(f"--with-mask needs {Path(config.data.root) / MASK_DIR}; download with --with-segmentations")
 
@@ -155,17 +158,18 @@ def main() -> None:
     ]
     print("\n".join(report))
 
-    variants = []
-    for mode in args.modes: # "train", "eval"
-        for mask in ([False, True] if args.with_mask else [False]):
-            variants.append((mode, mask))
+    variants = [
+        (mode, mask)
+        for mode in args.modes
+        for mask in ([False, True] if args.with_mask else [False])
+    ]
 
-    results: dict[tuple[str, int], float] = {} # save all results as (train/eval, noOfWorkers)
+    results: dict[tuple[str, int], float] = {}  # save all results as (train/eval, noOfWorkers)
 
     for mode, use_mask in variants:
-        label = f"{mode}{'+mask' if use_mask else ''}" # "train" / "eval" / "train+mask"
+        label = f"{mode}{'+mask' if use_mask else ''}"  # "train" / "eval" / "train+mask"
 
-        dataset = build_dataset(config, train_frame, train=mode == "train", use_mask=use_mask) # make once per training/eval
+        dataset = build_dataset(config, train_frame, train=mode == "train", use_mask=use_mask)  # make once per training/eval
 
         for workers in args.workers:
             first, rate = measure_loader(dataset, batch_size, workers, args.warmup, batches, args.seed)
@@ -176,7 +180,7 @@ def main() -> None:
 
             print(row, flush=True)
 
-    tail_start = len(report) # number of lines for later
+    tail_start = len(report)  # number of lines for later
 
     report += ["", "## Cost of augmentation", ""]
 
@@ -191,10 +195,16 @@ def main() -> None:
     else:
         report.append("Run both modes (default) to compare train and eval.")
 
-    if args.step_ms is not None: # find out how many pictures GPU finishes per second
+    if args.step_ms is not None:  # find out how many pictures GPU finishes per second
         needed = batch_size / (args.step_ms / 1000)
 
-        report += ["", "Does loader keep up with the GPU?", "", f"One step of {args.step_ms:.0f} ms needs {needed:.1f} images/s.", ""]
+        report += [
+            "",
+            "Does loader keep up with the GPU?",
+            "",
+            f"One step of {args.step_ms:.0f} ms needs {needed:.1f} images/s.",
+            "",
+        ]
         report += ["| pipeline | workers | images/s | verdict |", "|---|---|---|---|"]
 
         for (label, workers), rate in results.items():

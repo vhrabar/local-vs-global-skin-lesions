@@ -77,6 +77,7 @@ def pairs(real_root: Path, frame: pl.DataFrame) -> list[tuple[NDArray[np.uint8],
 
 # Data
 
+
 def test_masks_match_images_and_are_binary(pairs: list[tuple[NDArray[np.uint8], NDArray[np.uint8]]]) -> None:
     for image, mask in pairs:
         assert mask.shape == image.shape[:2]
@@ -84,6 +85,7 @@ def test_masks_match_images_and_are_binary(pairs: list[tuple[NDArray[np.uint8], 
 
 
 # 1. output shape and dtype
+
 
 def test_train_output_shape_and_dtype(pairs: list[tuple[NDArray[np.uint8], NDArray[np.uint8]]]) -> None:
     train = get_train_transform(_config(use_mask=True))
@@ -122,12 +124,14 @@ def test_dataset_output(real_root: Path, frame: pl.DataFrame, use_mask: bool) ->
 
 # 2. mask stays binary
 
+
 def test_train_mask_stays_binary(pairs: list[tuple[NDArray[np.uint8], NDArray[np.uint8]]]) -> None:
     train = get_train_transform(_config(use_mask=True))
     for image, mask in pairs:
         for _ in range(10):  # augmentations are random, so try several draws
             out = train(image=image, mask=mask)
             assert set(torch.unique(out["mask"]).tolist()) <= {0, 255}
+
 
 @pytest.mark.parametrize("method", RESIZE_METHODS)
 def test_eval_mask_stays_binary(pairs: list[tuple[NDArray[np.uint8], NDArray[np.uint8]]], method: str) -> None:
@@ -140,6 +144,7 @@ def test_eval_mask_stays_binary(pairs: list[tuple[NDArray[np.uint8], NDArray[np.
 # 3. mask stays aligned with the image
 # We can use mask itself as the image (white lesion on black)
 # "image" and the transformed mask must still show the same lesion
+
 
 @pytest.mark.parametrize("method", RESIZE_METHODS)
 def test_eval_resize_keeps_mask_aligned(pairs: list[tuple[NDArray[np.uint8], NDArray[np.uint8]]], method: str) -> None:
@@ -171,6 +176,7 @@ def test_train_geometric_transforms_keep_mask_aligned(pairs: list[tuple[NDArray[
 
 
 # 4. eval transform is deterministic
+
 
 @pytest.mark.parametrize("method", RESIZE_METHODS)
 def test_eval_is_deterministic(pairs: list[tuple[NDArray[np.uint8], NDArray[np.uint8]]], method: str) -> None:
