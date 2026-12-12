@@ -1,0 +1,11 @@
+{
+  "ownerSlug": "vhrabar",
+  "title": "LVG HAM10000 classifiers",
+  "slug": "lvg",
+  "subtitle": "Skin lesion classifiers on HAM10000: ResNets, ViT-S/16 and U-Net",
+  "isPrivate": false,
+  "licenseName": "MIT",
+  "description": "# LVG HAM10000 classifiers\n\nCheckpoints, so the runs can be used without retraining. The models are a U-Net with a ResNet-34 encoder and a classification head, ViT-S/16, and ResNet-18/34/50. Each was trained from ImageNet weights and from scratch on the lesion-level 5-fold split of HAM10000. Runs that use the lesion mask as an extra input channel are stored under their model.\n\nEach architecture is a separate variation, and each run is a folder named `<pt|scratch>_<rgb|mask>_fold<N>_s<seed>`. The `results` variation has the summary tables.\n\nEverything was produced with the `lvg` package from our repository (`lvg train`, `lvg predict`, `lvg evaluate`).",
+  "publishTime": "",
+  "provenanceSources": "Trained with the lvg package (https://github.com/vhrabar/local-vs-global-skin-lesions) on HAM10000 (https://doi.org/10.7910/DVN/DBW86T), lesion-level 5-fold split. Pretrained runs start from ImageNet weights: torchvision (ResNets), timm (ViT-S/16), segmentation_models_pytorch (U-Net ResNet-34 encoder); scratch runs are randomly initialised."
+}

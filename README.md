@@ -9,6 +9,10 @@
 ![FER-UNIZG (dark)](assets/logo_dark_eng.png#gh-dark-mode-only)
 
 # Local versus Global: Comparison of Convolutional and Transformer Models for Skin Lesion Classification with an Emphasis on Resources
+[![Python 3.15](https://img.shields.io/badge/python-3.15-3776AB?logo=python&logoColor=white&style=for-the-badge)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+[![Kaggle model](https://img.shields.io/badge/Kaggle-vhrabar%2Flvg-20BEFF?logo=kaggle&logoColor=white&style=for-the-badge)](https://www.kaggle.com/models/vhrabar/lvg)
+[![HAM10000](https://img.shields.io/badge/data-HAM10000-orange?style=for-the-badge)](https://doi.org/10.7910/DVN/DBW86T)
 
 ## Usage
 
