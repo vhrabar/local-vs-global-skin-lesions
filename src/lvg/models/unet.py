@@ -11,6 +11,7 @@ from lvg.models.registry import register_model
 ENCODER_NAME = "resnet34"
 DROPOUT = 0.2
 
+
 class UNetClassifier(nn.Module):
     """
     smp.Unet whose forward returns the classification logits of shape (B, num_classes).
