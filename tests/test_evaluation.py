@@ -64,7 +64,7 @@ def test_export_results_table(prediction_files, tmp_path):
     runs_root = tmp_path / "runs"
 
     for seed in (0, 1):
-        run_dir = runs_root / f"run_{seed}"
+        run_dir = runs_root / "resnet18" / f"pt_rgb_fold0_s{seed}"
         run_dir.mkdir(parents=True)
 
         config_path = run_dir / "config.toml"

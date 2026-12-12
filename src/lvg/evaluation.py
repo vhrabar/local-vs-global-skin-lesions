@@ -94,7 +94,7 @@ def export_results_table(
     rows = []
     groups = {}
 
-    for path in sorted(runs_root.glob(f"*/evaluation_{split}.json")):
+    for path in sorted(runs_root.glob(f"*/*/evaluation_{split}.json")):
         config = load_config(path.parent / "config.toml")
         results = json.loads(path.read_text(encoding="utf-8"))
 
@@ -103,7 +103,7 @@ def export_results_table(
         group = json.dumps(settings, sort_keys=True)
 
         row = {
-            "run_name": path.parent.name,
+            "run_name": path.parent.relative_to(runs_root).as_posix(),
             "model": config.model.name,
             "initialization": "pretrained" if config.model.pretrained else "scratch",
             "use_mask": config.data.use_mask,

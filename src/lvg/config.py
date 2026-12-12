@@ -59,7 +59,7 @@ class ExperimentConfig:
         Run directory name
         """
 
-        return f"{self.model.name}_{'pt' if self.model.pretrained else 'scratch'}_{'mask' if self.data.use_mask else 'rgb'}_f{self.data.fold}_s{self.train.seed}"
+        return f"{self.model.name}/{'pt' if self.model.pretrained else 'scratch'}_{'mask' if self.data.use_mask else 'rgb'}_fold{self.data.fold}_s{self.train.seed}"
 
     def to_dict(self) -> dict[str, dict[str, Any]]:
         return asdict(self)
