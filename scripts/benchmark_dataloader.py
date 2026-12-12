@@ -2,6 +2,7 @@ import os
 import time
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import polars as pl
@@ -108,7 +109,7 @@ def profile_transforms(config: ExperimentConfig, frame: pl.DataFrame, count: int
 
         for i, transform in enumerate(transforms):
             start = time.perf_counter()
-            current = transform(**current)
+            current = cast(Any, transform)(**current)
             seconds[i] += time.perf_counter() - start
 
     n = len(decoded)

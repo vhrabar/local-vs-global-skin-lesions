@@ -84,7 +84,7 @@ def get_train_transform(config: ExperimentConfig) -> A.Compose:
     )
 
 
-def get_resize_transforms(size: int, method: str) -> list[A.BasicTransform]:
+def get_resize_transforms(size: int, method: str) -> list[A.BasicTransform | A.BaseCompose]:
     """
     Select image resizing method.
 

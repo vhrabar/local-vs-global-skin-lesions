@@ -45,7 +45,7 @@ def _lesion_is_visible(mask: NDArray[np.uint8]) -> bool:
     """
     After cropping the lesion can almost disappear, and then the overlap says nothing, so such cases are skipped.
     """
-    return 0.02 < (mask > 127).mean() < 0.9
+    return bool(0.02 < (mask > 127).mean() < 0.9)
 
 
 @pytest.fixture(scope="module")
