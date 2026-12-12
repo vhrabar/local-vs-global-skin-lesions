@@ -158,11 +158,7 @@ def main() -> None:
     ]
     print("\n".join(report))
 
-    variants = [
-        (mode, mask)
-        for mode in args.modes
-        for mask in ([False, True] if args.with_mask else [False])
-    ]
+    variants = [(mode, mask) for mode in args.modes for mask in ([False, True] if args.with_mask else [False])]
 
     results: dict[tuple[str, int], float] = {}  # save all results as (train/eval, noOfWorkers)
 
