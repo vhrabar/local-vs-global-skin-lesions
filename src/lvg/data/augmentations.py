@@ -1,6 +1,7 @@
 import albumentations as A
 import cv2
 from albumentations.pytorch import ToTensorV2
+import numpy as np
 
 from lvg.config import ExperimentConfig
 
@@ -24,14 +25,15 @@ class SyntheticVignette(A.ImageOnlyTransform):
         center_y = height / 2
         max_distance = center_x**2 + center_y**2
 
-        result = img.copy()
-        for y in range(height):
-            for x in range(width):
-                distance = (x - center_x) ** 2 + (y - center_y) ** 2
-                factor = 1 - strength * distance / max_distance
-                result[y, x] = img[y, x] * factor
+        x, y = np.meshgrid(np.arange(width), np.arange(height))
 
-        return result
+        distance = (x - center_x)**2 + (y - center_y)**2
+        factor = 1 - strength * distance / max_distance
+
+        factor = factor.reshape(height, width, 1)
+        result = img * factor
+
+        return result.astype(img.dtype)
 
 
 def get_normalization(pretrained: bool) -> A.Normalize:
@@ -86,11 +88,11 @@ def get_resize_transforms(size: int, method: str) -> list[A.BasicTransform]:
         return [A.SmallestMaxSize(max_size=size, interpolation=cv2.INTER_AREA), A.CenterCrop(height=size, width=size)]
     if method == "resize_and_pad":
         return [A.LongestMaxSize(max_size=size, interpolation=cv2.INTER_AREA), A.PadIfNeeded(min_height=size, min_width=size)]
-    else:
-        raise ValueError(f"invalid: {method}")
+    
+    raise ValueError(f"invalid: {method}")
 
 
-def get_eval_transform(config: ExperimentConfig, method: str = "resize_and_pad") -> A.Compose:
+def get_eval_transform(config: ExperimentConfig, method: str = "center_crop") -> A.Compose:
     """
     Build evaluation augmentation pipeline.
 
