@@ -64,9 +64,9 @@ def get_train_transform(config: ExperimentConfig) -> A.Compose:
 
     return A.Compose(
         [
-            A.RandomResizedCrop(size=(size, size), scale=(0.7, 1.0), ratio=(0.75, 1.33)),
+            A.RandomResizedCrop(size=(size, size), scale=(0.7, 1.0), ratio=(0.75, 1.33), mask_interpolation=cv2.INTER_NEAREST),
             A.D4(p=1),
-            A.Affine(rotate=(-30, 30), scale=(0.9, 1.1), shear=(-5, 5), border_mode=cv2.BORDER_REFLECT_101, p=0.5),
+            A.Affine(rotate=(-30, 30), scale=(0.9, 1.1), shear=(-5, 5), border_mode=cv2.BORDER_REFLECT_101, mask_interpolation=cv2.INTER_NEAREST, p=0.5),
             A.ColorJitter(brightness=(0.85, 1.15), contrast=(0.8, 1.25), saturation=(0.7, 1.4), hue=(-0.02, 0.02), p=1),
             SyntheticVignette(p=0.3),
             A.GaussianBlur(sigma_limit=(0.1, 1.0), p=0.15),
@@ -87,11 +87,11 @@ def get_resize_transforms(size: int, method: str) -> list[A.BasicTransform]:
     :raises: ValueError
     """
     if method == "squash":
-        return [A.Resize(height=size, width=size, interpolation=cv2.INTER_AREA)]
+        return [A.Resize(height=size, width=size, interpolation=cv2.INTER_AREA, mask_interpolation=cv2.INTER_NEAREST)]
     if method == "center_crop":
-        return [A.SmallestMaxSize(max_size=size, interpolation=cv2.INTER_AREA), A.CenterCrop(height=size, width=size)]
+        return [A.SmallestMaxSize(max_size=size, interpolation=cv2.INTER_AREA, mask_interpolation=cv2.INTER_NEAREST), A.CenterCrop(height=size, width=size)]
     if method == "resize_and_pad":
-        return [A.LongestMaxSize(max_size=size, interpolation=cv2.INTER_AREA), A.PadIfNeeded(min_height=size, min_width=size)]
+        return [A.LongestMaxSize(max_size=size, interpolation=cv2.INTER_AREA, mask_interpolation=cv2.INTER_NEAREST), A.PadIfNeeded(min_height=size, min_width=size)]
 
     raise ValueError(f"invalid: {method}")
 
