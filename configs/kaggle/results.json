@@ -1,0 +1,16 @@
+{
+  "ownerSlug": "vhrabar",
+  "modelSlug": "lvg",
+  "instanceSlug": "results",
+  "framework": "pyTorch",
+  "overview": "Results of all runs in two CSV files, one row per run. No weights.",
+  "usage": "The two tables from `lvg export`, without weights. Each row is one run, and `run_name` matches the folder names in the model variations (`<model>/<pt|scratch>_<rgb|mask>_fold<N>_s<seed>`).\n\nTo download them next to your runs (from the repo root):\n\n```bash\nuv run --no-sync kaggle models variations versions download vhrabar/lvg/pyTorch/results/${VERSION_NUMBER} -p runs --untar\n```",
+  "licenseName": "MIT",
+  "fineTunable": false,
+  "trainingData": [
+    "https://doi.org/10.7910/DVN/DBW86T"
+  ],
+  "modelInstanceType": "Unspecified",
+  "baseModelInstance": "",
+  "externalBaseModelUrl": ""
+}

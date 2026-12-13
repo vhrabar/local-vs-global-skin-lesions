@@ -51,7 +51,7 @@ artifacts/
 # Datasets
 # -------------------------
 
-data/
+/data/
 
 
 # -------------------------
@@ -78,5 +78,7 @@ checkpoints/
 
 .ipynb_checkpoints/
 
-*/.DS_Store
+# -------------------------
+# MacOS
+# -------------------------
 .DS_Store
