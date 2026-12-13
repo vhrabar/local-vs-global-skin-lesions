@@ -1,29 +1,32 @@
-\begin{table*}[t]
+\begin{table}[!htb]
 \caption{Test Performance by Model and Initialization (Mean $\pm$ Std over Five Folds)}
 \label{tab:results}
 \centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lccccc}
 \hline
-Model & Macro-F1 & Balanced acc. & Accuracy & Macro-AUC & Val.\ macro-F1 \\
+& & Bal. & & Macro- & Val. \\
+Model & Macro-F1 & acc. & Acc. & AUC & F1 \\
 \hline
 \multicolumn{6}{l}{\textit{ImageNet-pretrained}} \\
-\quad ResNet-18 & .693 $\pm$ .033 & .703 $\pm$ .044 & .834 $\pm$ .010 & .952 $\pm$ .005 & .724 \\
-\quad ResNet-34 & .732 $\pm$ .010 & .738 $\pm$ .026 & .845 $\pm$ .004 & .946 $\pm$ .006 & .736 \\
-\quad ResNet-50 & .713 $\pm$ .016 & .712 $\pm$ .015 & .839 $\pm$ .011 & .948 $\pm$ .006 & .734 \\
-\quad U-Net & .730 $\pm$ .012 & .727 $\pm$ .035 & .843 $\pm$ .004 & .953 $\pm$ .005 & .729 \\
-\quad ViT-S/16 & .721 $\pm$ .030 & .724 $\pm$ .030 & .835 $\pm$ .004 & .942 $\pm$ .005 & .753 \\
+\quad ResNet-18 & .693{\scriptsize$\pm$.033} & .703{\scriptsize$\pm$.044} & .834{\scriptsize$\pm$.010} & .952{\scriptsize$\pm$.005} & .724 \\
+\quad ResNet-34 & .732{\scriptsize$\pm$.010} & .738{\scriptsize$\pm$.026} & .845{\scriptsize$\pm$.004} & .946{\scriptsize$\pm$.006} & .736 \\
+\quad ResNet-50 & .713{\scriptsize$\pm$.016} & .712{\scriptsize$\pm$.015} & .839{\scriptsize$\pm$.011} & .948{\scriptsize$\pm$.006} & .734 \\
+\quad U-Net & .730{\scriptsize$\pm$.012} & .727{\scriptsize$\pm$.035} & .843{\scriptsize$\pm$.004} & .953{\scriptsize$\pm$.005} & .729 \\
+\quad ViT-S/16 & .721{\scriptsize$\pm$.030} & .724{\scriptsize$\pm$.030} & .835{\scriptsize$\pm$.004} & .942{\scriptsize$\pm$.005} & .753 \\
 \hline
 \multicolumn{6}{l}{\textit{From scratch}} \\
-\quad ResNet-18 & .631 $\pm$ .017 & .624 $\pm$ .028 & .801 $\pm$ .008 & .942 $\pm$ .006 & .674 \\
-\quad ResNet-34 & .629 $\pm$ .011 & .622 $\pm$ .015 & .798 $\pm$ .005 & .934 $\pm$ .009 & .654 \\
-\quad ResNet-50 & .619 $\pm$ .026 & .619 $\pm$ .030 & .799 $\pm$ .011 & .943 $\pm$ .009 & .640 \\
-\quad U-Net & .625 $\pm$ .019 & .622 $\pm$ .023 & .797 $\pm$ .005 & .940 $\pm$ .007 & .646 \\
-\quad ViT-S/16 & .528 $\pm$ .027 & .531 $\pm$ .033 & .767 $\pm$ .005 & .924 $\pm$ .007 & .573 \\
+\quad ResNet-18 & .631{\scriptsize$\pm$.017} & .624{\scriptsize$\pm$.028} & .801{\scriptsize$\pm$.008} & .942{\scriptsize$\pm$.006} & .674 \\
+\quad ResNet-34 & .629{\scriptsize$\pm$.011} & .622{\scriptsize$\pm$.015} & .798{\scriptsize$\pm$.005} & .934{\scriptsize$\pm$.009} & .654 \\
+\quad ResNet-50 & .619{\scriptsize$\pm$.026} & .619{\scriptsize$\pm$.030} & .799{\scriptsize$\pm$.011} & .943{\scriptsize$\pm$.009} & .640 \\
+\quad U-Net & .625{\scriptsize$\pm$.019} & .622{\scriptsize$\pm$.023} & .797{\scriptsize$\pm$.005} & .940{\scriptsize$\pm$.007} & .646 \\
+\quad ViT-S/16 & .528{\scriptsize$\pm$.027} & .531{\scriptsize$\pm$.033} & .767{\scriptsize$\pm$.005} & .924{\scriptsize$\pm$.007} & .573 \\
 \hline
 \end{tabular}
-\end{table*}
+\end{table}
 
-\begin{table}[t]
+\begin{table}[!htb]
 \caption{Per-Class Test Recall, Mean over Five Folds}
 \label{tab:recall}
 \centering
@@ -50,7 +53,7 @@ Model & akiec & bcc & bkl & df & mel & nv & vasc \\
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[!htb]
 \caption{Model Size and Computational Cost}
 \label{tab:efficiency}
 \centering
@@ -71,9 +74,9 @@ ViT-S/16 & 21.7 & 9.2 & 2.30 & 10.9 & 1691 & 523 & 2667 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/confusion_test}
-\caption{Row-normalized test confusion matrices, pooled over the five folds; left: ImageNet-pretrained, right: from scratch. Diagonal cells equal per-class recall (Table~\ref{tab:recall}).}
+\includegraphics[width=\textwidth]{figures/confusion_test}
+\caption{Row-normalized test confusion matrices, pooled over the five folds; top: ImageNet-pretrained, bottom: from scratch. Diagonal cells equal per-class recall (Table~\ref{tab:recall}).}
 \label{fig:confusion}
-\end{figure}
+\end{figure*}
