@@ -1,0 +1,53 @@
+%\subsection{Data Split}\label{sec:method-split}
+
+\subsection{Preprocessing and Augmentation}\label{sec:method-augmentation}
+
+Based on the previous data analysis, we resized the images to 224x224 pixels using random resized cropping for the training split and deterministic center-cropping for the validation and test splits.
+Center-crop was chosen over squash and resize-and-pad to preserve lesion proportions and avoid artificial borders. Normalization was applied using different statistics for pretrained and scratch models.
+Training augmentations included D4 and affine transformations as geometric transformations, color jitter and synthetic vignette for changes in image properties and Gaussian blur and image compression for
+variations in image quality. The same geometric transformations were applied to both images and their corresponding masks, while the remaining augmentations were applied only to images.
+
+\subsection{Models}\label{sec:method-models}
+
+\paragraph{Convolutional Networks}
+
+Convolutional neural networks (CNNs) are neural networks that use learnable convolutional filters to extract local spatial features, with the receptive field gradually increasing with depth.
+Residual Networks (ResNets) are CNN architectures that use skip connections to facilitate gradient propagation and enable the training of deeper networks.
+We use ResNet-18, ResNet-34, and ResNet-50~\cite{he2015deepresiduallearningimage} with 11.2M, 21.3M, and 23.5M parameters, respectively, to investigate the effect of network depth on classification performance and computational cost.
+
+\paragraph{U-Net}
+
+U-Net~\cite{ronneberger2015unet} is an encoder-decoder network designed for segmentation: the encoder compresses the image into increasingly abstract features, and the decoder upsamples them back to full resolution, with skip connections that pass the encoder features of each scale to the decoder to preserve fine spatial detail.
+We use a ResNet-34 encoder, so that the model shares its feature extractor with the ResNet-34 and differs from it only by the decoder, resulting in 24.4M parameters.
+
+\paragraph{Vision Transformer}
+
+ViT-S/16~\cite{dosovitskiy2021imageworth16x16words} splits the image into $16\times16$ patches, processes them as a token sequence with 12 self-attention blocks, and classifies from a learnable class token.
+Unlike a convolution, whose receptive field grows gradually with depth, self-attention relates every patch to every other patch from the first block on, at the price of a weaker inductive bias that makes ViT dependent on large datasets or pretraining~\cite{dosovitskiy2021imageworth16x16words}.
+With 21.7M parameters, ViT-S sits between ResNet-34 and ResNet-50, so differences are not explained by capacity alone.
+
+\subsection{Training Procedure}\label{subsec:method-training}
+
+All models are trained with the same recipe (Table~\ref{tab:hparams}), using AdamW~\cite{loshchilov2019decoupledweightdecayregularization} and cross-entropy without class weights, so that differences come from the architecture and initialization rather than from tuning.
+Pretrained models use a lower learning rate and fewer epochs to adapt the ImageNet features without overwriting them, while random weights need considerably more updates to converge.
+The checkpoint with the highest validation macro-F1 is kept, and training stops early when it no longer improves, but never before epoch 20, so that noisy early epochs do not end a run prematurely.
+
+\subsection{Evaluation}\label{subsec:method-evaluation}
+
+All models are evaluated on the held-out test set of 1,520 images from 1,120 lesions, which is used neither for training nor for model selection.
+The predicted class is the one with the highest probability.
+Because of the strong class imbalance, macro-F1 is our primary metric, used both for checkpoint selection and for comparing models.
+We also report balanced accuracy, accuracy, and macro-AUC (Table~\ref{tab:results}), per-class recall (Table~\ref{tab:recall}), and confusion matrices (Fig.~\ref{fig:confusion}).
+Each metric is reported as mean and standard deviation over the five fold models.
+For single runs, 95\% confidence intervals are estimated with a percentile bootstrap over 1,000 resamples of lesions, keeping all images of a lesion together so that repeated images do not narrow the intervals.
+Per-class results for df and vasc rest on only 11 and 14 test lesions and are therefore highly variable.
+
+\subsection{Efficiency Measurement}\label{sec:method-efficiency}
+
+To compare the computational cost of the models, all measurements are made with the same script on the same machine, using random $224\times224$ inputs and no pretrained weights, so that data loading and augmentation are excluded.
+We report the number of parameters and the FLOPs of one forward pass for a single image.
+For training, we measure the peak GPU memory and the median time of one step at a batch size of 64.
+For inference, we measure the peak GPU memory and the throughput in images per second at a batch size of 64, and the median and 95th percentile latency at a batch size of 1 on both the GPU and the CPU.
+All timings are taken after warm-up iterations and with the GPU synchronized.
+FLOPs count a multiply-accumulate as two operations, and inference is measured in full precision.
+Finally, we report the wall-clock training time per epoch and in total, taken from the logs of the actual runs.

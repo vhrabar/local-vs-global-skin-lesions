@@ -1,0 +1,46 @@
+\subsection{Experimental Setup}\label{subsec:exp-setup}
+
+All experiments are implemented in PyTorch~\cite{Ansel_PyTorch_2_Faster_2024} and run on a single NVIDIA GeForce RTX~5070~Ti GPU with an AMD Ryzen~9~9950X3D CPU.
+For each model and initialization we train five models, one per fold, each validated on its own fold (Section~\ref{sec:data}) and all with the same seed.\footnote{Trained weights, predictions and training logs of all runs are available at \href{https://www.kaggle.com/models/vhrabar/lvg}{\texttt{kaggle.com/models/vhrabar/lvg}}.}
+Training follows Section~\ref{subsec:method-training} with the settings in Table~\ref{tab:hparams}.
+The ResNets come from TorchVision~\cite{TorchVision_maintainers_and_contributors_TorchVision_PyTorch_s_Computer_2016}, the U-Net from Segmentation Models PyTorch~\cite{Iakubovskii:2019} with a classification head on the encoder (global average pooling, dropout 0.2), and ViT-S/16 from timm~\cite{rw2019timm} with the AugReg weights~\cite{steiner2022trainvitdataaugmentation}, which suit fine-tuning on small datasets, and stochastic depth of 0.1.
+
+\begin{table}[t]
+\caption{Training Setup}
+\label{tab:hparams}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\hline
+Setting & Pretrained & From scratch \\
+\hline
+Learning rate & $10^{-4}$ & $3\times10^{-4}$ \\
+Max.\ epochs & 30 & 100 \\
+Early-stopping patience & 7 & 20 \\
+\hline
+Optimizer & \multicolumn{2}{c}{AdamW, weight decay 0.05} \\
+LR schedule & \multicolumn{2}{c}{2-epoch linear warm-up, cosine decay} \\
+Batch size, input & \multicolumn{2}{c}{64, $224\times224$} \\
+Loss & \multicolumn{2}{c}{cross-entropy, label smoothing 0.1} \\
+Min.\ epochs & \multicolumn{2}{c}{20} \\
+Other & \multicolumn{2}{c}{mixed precision, gradient clipping 1.0} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Local vs.\ Global Features}\label{subsec:exp-local-global}
+
+We expect the pretrained ViT-S/16 to perform best, the ResNets to be comparable, and all of them to outperform the U-Net classifier.
+To test this, the five architectures are trained from ImageNet weights and compared by test macro-F1 and the other metrics from Section~\ref{subsec:method-evaluation}.
+
+\subsection{Initialization}\label{subsec:exp-init}
+
+We expect pretraining to improve all models, and ViT-S/16 trained from scratch to be considerably worse than both its pretrained version and the CNNs trained from scratch, because of its weaker inductive bias.
+The same architectures are therefore also trained from random initialization with the from-scratch settings in Table~\ref{tab:hparams} and compared with their pretrained counterparts.
+
+\subsection{Computational Cost}\label{subsec:exp-cost}
+
+We expect the additional computational cost of ViT-S/16 to grow faster than its gain in classification metrics.
+To test this, we measure the parameters, FLOPs, latency, throughput, and memory of all five architectures as described in Section~\ref{sec:method-efficiency}, and relate them to test macro-F1.
+
+%\subsection{Lesion Mask}\label{subsec:exp-mask}
