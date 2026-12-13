@@ -39,3 +39,11 @@ For single runs, 95\% confidence intervals are estimated with a percentile boots
 Per-class results for df and vasc rest on only 11 and 14 test lesions and are therefore highly variable.
 
 \subsection{Efficiency Measurement}\label{sec:method-efficiency}
+
+To compare the computational cost of the models, all measurements are made with the same script on the same machine, using random $224\times224$ inputs and no pretrained weights, so that data loading and augmentation are excluded.
+We report the number of parameters and the FLOPs of one forward pass for a single image.
+For training, we measure the peak GPU memory and the median time of one step at a batch size of 64.
+For inference, we measure the peak GPU memory and the throughput in images per second at a batch size of 64, and the median and 95th percentile latency at a batch size of 1 on both the GPU and the CPU.
+All timings are taken after warm-up iterations and with the GPU synchronized.
+FLOPs count a multiply-accumulate as two operations, and inference is measured in full precision.
+Finally, we report the wall-clock training time per epoch and in total, taken from the logs of the actual runs.
