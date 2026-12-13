@@ -1,37 +1,51 @@
-\begin{table}[t]
-\caption{Test Performance by Model and Initialization, Mean $\pm$ Std over Five Folds; Last Column: Mean Validation Macro-F1}
+\begin{table*}[t]
+\caption{Test Performance by Model and Initialization (Mean $\pm$ Std over Five Folds)}
 \label{tab:results}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{llccccc}
+\begin{tabular}{lccccc}
 \hline
-Model & Init & Macro-F1 & Bal.\ acc. & Acc. & AUC & Val \\
+Model & Macro-F1 & Balanced acc. & Accuracy & Macro-AUC & Val.\ macro-F1 \\
 \hline
-U-Net & ImageNet & .730$\pm$.012 & .727$\pm$.035 & .843$\pm$.004 & .953$\pm$.005 & .729 \\
-ViT-S/16 & ImageNet & .721$\pm$.030 & .724$\pm$.030 & .835$\pm$.004 & .942$\pm$.005 & .753 \\
+\multicolumn{6}{l}{\textit{ImageNet-pretrained}} \\
+\quad ResNet-18 & .693 $\pm$ .033 & .703 $\pm$ .044 & .834 $\pm$ .010 & .952 $\pm$ .005 & .724 \\
+\quad ResNet-34 & .732 $\pm$ .010 & .738 $\pm$ .026 & .845 $\pm$ .004 & .946 $\pm$ .006 & .736 \\
+\quad ResNet-50 & .713 $\pm$ .016 & .712 $\pm$ .015 & .839 $\pm$ .011 & .948 $\pm$ .006 & .734 \\
+\quad U-Net & .730 $\pm$ .012 & .727 $\pm$ .035 & .843 $\pm$ .004 & .953 $\pm$ .005 & .729 \\
+\quad ViT-S/16 & .721 $\pm$ .030 & .724 $\pm$ .030 & .835 $\pm$ .004 & .942 $\pm$ .005 & .753 \\
 \hline
-U-Net & Scratch & .625$\pm$.019 & .622$\pm$.023 & .797$\pm$.005 & .940$\pm$.007 & .646 \\
-ViT-S/16 & Scratch & .528$\pm$.027 & .531$\pm$.033 & .767$\pm$.005 & .924$\pm$.007 & .573 \\
+\multicolumn{6}{l}{\textit{From scratch}} \\
+\quad ResNet-18 & .631 $\pm$ .017 & .624 $\pm$ .028 & .801 $\pm$ .008 & .942 $\pm$ .006 & .674 \\
+\quad ResNet-34 & .629 $\pm$ .011 & .622 $\pm$ .015 & .798 $\pm$ .005 & .934 $\pm$ .009 & .654 \\
+\quad ResNet-50 & .619 $\pm$ .026 & .619 $\pm$ .030 & .799 $\pm$ .011 & .943 $\pm$ .009 & .640 \\
+\quad U-Net & .625 $\pm$ .019 & .622 $\pm$ .023 & .797 $\pm$ .005 & .940 $\pm$ .007 & .646 \\
+\quad ViT-S/16 & .528 $\pm$ .027 & .531 $\pm$ .033 & .767 $\pm$ .005 & .924 $\pm$ .007 & .573 \\
 \hline
 \end{tabular}
-\end{table}
+\end{table*}
 
 \begin{table}[t]
-\caption{Per-Class Test Recall by Model and Initialization, Mean over Five Folds}
+\caption{Per-Class Test Recall, Mean over Five Folds}
 \label{tab:recall}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llccccccc}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccc}
 \hline
-Model & Init & akiec & bcc & bkl & df & mel & nv & vasc \\
+Model & akiec & bcc & bkl & df & mel & nv & vasc \\
 \hline
-U-Net & ImageNet & .604 & .808 & .600 & .714 & .559 & .943 & .863 \\
-ViT-S/16 & ImageNet & .600 & .849 & .590 & .586 & .578 & .928 & .937 \\
+\multicolumn{8}{l}{\textit{ImageNet-pretrained}} \\
+\quad ResNet-18 & .556 & .787 & .595 & .614 & .534 & .940 & .895 \\
+\quad ResNet-34 & .591 & .849 & .615 & .643 & .583 & .938 & .947 \\
+\quad ResNet-50 & .511 & .851 & .593 & .643 & .566 & .940 & .884 \\
+\quad U-Net & .604 & .808 & .600 & .714 & .559 & .943 & .863 \\
+\quad ViT-S/16 & .600 & .849 & .590 & .586 & .578 & .928 & .937 \\
 \hline
-U-Net & Scratch & .404 & .754 & .499 & .557 & .479 & .923 & .737 \\
-ViT-S/16 & Scratch & .320 & .523 & .414 & .286 & .417 & .925 & .832 \\
+\multicolumn{8}{l}{\textit{From scratch}} \\
+\quad ResNet-18 & .449 & .679 & .509 & .600 & .499 & .927 & .705 \\
+\quad ResNet-34 & .409 & .726 & .499 & .614 & .441 & .932 & .737 \\
+\quad ResNet-50 & .449 & .656 & .522 & .500 & .428 & .934 & .842 \\
+\quad U-Net & .404 & .754 & .499 & .557 & .479 & .923 & .737 \\
+\quad ViT-S/16 & .320 & .523 & .414 & .286 & .417 & .925 & .832 \\
 \hline
 \end{tabular}
 \end{table}
@@ -47,6 +61,9 @@ ViT-S/16 & Scratch & .320 & .523 & .414 & .286 & .417 & .925 & .832 \\
 & & & \multicolumn{2}{c}{Latency (ms)} & & \multicolumn{2}{c}{VRAM (MiB)} \\
 Model & Params & GFLOPs & GPU & CPU & Img/s & Infer & Train \\
 \hline
+ResNet-18 & 11.2M & 3.6 & 0.81 & 3.2 & 4788 & 559 & 1063 \\
+ResNet-34 & 21.3M & 7.3 & 1.52 & 5.9 & 2935 & 677 & 1629 \\
+ResNet-50 & 23.5M & 8.2 & 1.55 & 11.1 & 1446 & 950 & 3143 \\
 U-Net & 24.4M & 12.0 & 2.07 & 10.1 & 1357 & 1872 & 3153 \\
 ViT-S/16 & 21.7M & 9.2 & 2.30 & 10.9 & 1691 & 523 & 2667 \\
 \hline
