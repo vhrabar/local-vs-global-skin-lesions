@@ -1,7 +1,7 @@
 #!/bin/bash
 set -o pipefail
 
-models="vit unet"
+models="vit unet resnet18 resnet34 resnet50"
 folds=(0 1 2 3 4)
 group=${1:-cuda}
 upload=${2:-1}

@@ -1,0 +1,9 @@
+extends = "resnet50.toml"
+
+[model]
+pretrained = false
+
+[train]
+lr = 3e-4
+epochs = 100
+early_stopping_patience = 20

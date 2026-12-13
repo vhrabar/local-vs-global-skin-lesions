@@ -1,0 +1,16 @@
+{
+  "ownerSlug": "vhrabar",
+  "modelSlug": "lvg",
+  "instanceSlug": "resnet18",
+  "framework": "pyTorch",
+  "overview": "torchvision ResNet-18; pretrained runs use the ImageNet `V1` weights (experiment 3).",
+  "usage": "Each folder is one training run. It has `best.pt` (the weights from the epoch with the best val macro-F1), the `config.toml` used for training, `history.csv` with per-epoch metrics, the val and test predictions and evaluations, and `benchmark.json` with speed and memory numbers. The `results_*.csv` files contain the runs that were finished when this version was uploaded.\n\nTo use the runs, download them into the `runs/` folder of the repo (run this from the repo root):\n\n```bash\nuv run --no-sync kaggle models variations versions download vhrabar/lvg/pyTorch/${VARIATION_SLUG}/${VERSION_NUMBER} -p runs/${VARIATION_SLUG} --untar\n```\n\nIn the commands below, `<run>` is one of the run folders, for example `scratch_rgb_fold2_s0`.\n\nTo recompute the metrics from the saved predictions:\n\n```bash\nuv run --no-sync lvg evaluate --run runs/${VARIATION_SLUG}/<run> --split test\n```\n\nRunning inference needs the HAM10000 dataset in `data/` (or add `data.root=<path>` to the command):\n\n```bash\nuv run --no-sync lvg predict --run runs/${VARIATION_SLUG}/<run> --split test\n```",
+  "licenseName": "MIT",
+  "fineTunable": false,
+  "trainingData": [
+    "https://doi.org/10.7910/DVN/DBW86T"
+  ],
+  "modelInstanceType": "Unspecified",
+  "baseModelInstance": "",
+  "externalBaseModelUrl": ""
+}
