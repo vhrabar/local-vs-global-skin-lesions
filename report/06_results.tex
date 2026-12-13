@@ -55,20 +55,28 @@ Model & akiec & bcc & bkl & df & mel & nv & vasc \\
 \label{tab:efficiency}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccccccc}
 \hline
-& & & \multicolumn{2}{c}{Latency (ms)} & & \multicolumn{2}{c}{VRAM (MiB)} \\
-Model & Params & GFLOPs & GPU & CPU & Img/s & Infer & Train \\
+& Params & & \multicolumn{2}{c}{Latency (ms)} & Throughput & \multicolumn{2}{c}{VRAM (MiB)} \\
+\cline{4-5}\cline{7-8}
+Model & (M) & GFLOPs & GPU & CPU & (img/s) & Infer & Train \\
 \hline
-ResNet-18 & 11.2M & 3.6 & 0.81 & 3.2 & 4788 & 559 & 1063 \\
-ResNet-34 & 21.3M & 7.3 & 1.52 & 5.9 & 2935 & 677 & 1629 \\
-ResNet-50 & 23.5M & 8.2 & 1.55 & 11.1 & 1446 & 950 & 3143 \\
-U-Net & 24.4M & 12.0 & 2.07 & 10.1 & 1357 & 1872 & 3153 \\
-ViT-S/16 & 21.7M & 9.2 & 2.30 & 10.9 & 1691 & 523 & 2667 \\
+ResNet-18 & 11.2 & 3.6 & 0.81 & 3.2 & 4788 & 559 & 1063 \\
+ResNet-34 & 21.3 & 7.3 & 1.52 & 5.9 & 2935 & 677 & 1629 \\
+ResNet-50 & 23.5 & 8.2 & 1.55 & 11.1 & 1446 & 950 & 3143 \\
+U-Net & 24.4 & 12.0 & 2.07 & 10.1 & 1357 & 1872 & 3153 \\
+ViT-S/16 & 21.7 & 9.2 & 2.30 & 10.9 & 1691 & 523 & 2667 \\
 \hline
 \end{tabular}
 
 \vspace{3pt}
 \parbox{\columnwidth}{\scriptsize\raggedright $^{*}$Measured on an NVIDIA GeForce RTX~5070~Ti and an AMD Ryzen~9~9950X3D. Latency is the median at batch size 1; throughput and VRAM use batch size 64.}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/confusion_test}
+\caption{Row-normalized test confusion matrices, pooled over the five folds; left: ImageNet-pretrained, right: from scratch. Diagonal cells equal per-class recall (Table~\ref{tab:recall}).}
+\label{fig:confusion}
+\end{figure}
