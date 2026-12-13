@@ -15,7 +15,8 @@
 
 \paragraph{Vision Transformer}
 
-... HF Pytorch Image Models~\cite{rw2019timm} ...
+As the transformer representative we chose ViT-S/16~\cite{dosovitskiy2021imageworth16x16words}, whose 21.7M parameters sit between ResNet-34 and ResNet-50, so that differences are not explained by capacity alone.
+It is taken from HF PyTorch Image Models~\cite{rw2019timm}; pretrained runs use the ImageNet-1k AugReg weights~\cite{steiner2022trainvitdataaugmentation}, and all runs use stochastic depth with a maximum drop rate of 0.1 to reduce overfitting on relatively small dataset.
 
 \subsection{Training Procedure}\label{sec:method-training}
 
