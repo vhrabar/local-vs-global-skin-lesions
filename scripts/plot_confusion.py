@@ -13,9 +13,9 @@ from lvg.data.split import CLASSES
 
 RUNS = Path("runs")
 SPLIT = "test"
-SETUPS = None
+SETUPS = [f"{model}/{init}_rgb" for init in ("pt", "scratch") for model in ("resnet18", "resnet34", "resnet50", "unet", "vit")]
 COUNTS = False
-COLS = 2
+COLS = 5
 THEME = "paper"
 CMAP = "blues"
 OUTPUT = Path(f"out/confusion_{SPLIT}.pdf")
