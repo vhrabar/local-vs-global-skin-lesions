@@ -3,8 +3,8 @@
 \subsection{Preprocessing and Augmentation}\label{sec:method-augmentation}
 
 Based on the previous data analysis, we resized the images to 224x224 pixels using random resized cropping for the training split and deterministic center-cropping for the validation and test splits.
-Center-crop was chosen over squash and resize-and-pad to preserve lesion proportions and avoid artificial borders. Normalization was applied using different statistics for pretrained and scratch models. 
-Training augmentations included D4 and affine transformations as geometric transformations, color jitter and synthetic vignette for changes in image properties and Gaussian blur and image compression for 
+Center-crop was chosen over squash and resize-and-pad to preserve lesion proportions and avoid artificial borders. Normalization was applied using different statistics for pretrained and scratch models.
+Training augmentations included D4 and affine transformations as geometric transformations, color jitter and synthetic vignette for changes in image properties and Gaussian blur and image compression for
 variations in image quality. The same geometric transformations were applied to both images and their corresponding masks, while the remaining augmentations were applied only to images.
 
 \subsection{Models}\label{sec:method-models}
@@ -13,7 +13,7 @@ variations in image quality. The same geometric transformations were applied to 
 
 Convolutional neural networks (CNNs) are neural networks that use learnable convolutional filters to extract local spatial features, with the receptive field gradually increasing with depth.
 Residual Networks (ResNets) are CNN architectures that use skip connections to facilitate gradient propagation and enable the training of deeper networks.
-We use ResNet-18, ResNet-34, and ResNet-50 from TorchVision~\cite{TorchVision_maintainers_and_contributors_TorchVision_PyTorch_s_Computer_2016} with 11.2M, 21.3M, and 23.5M parameters, respectively, to investigate the effect of network depth on classification performance and computational cost.
+We use ResNet-18, ResNet-34, and ResNet-50~\cite{he2015deepresiduallearningimage} with 11.2M, 21.3M, and 23.5M parameters, respectively, to investigate the effect of network depth on classification performance and computational cost.
 
 \paragraph{U-Net}
 

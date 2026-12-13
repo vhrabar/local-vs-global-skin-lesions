@@ -1,7 +1,7 @@
 \subsection{Experimental Setup}\label{subsec:exp-setup}
 
 All experiments are implemented in PyTorch~\cite{Ansel_PyTorch_2_Faster_2024} and run on a single NVIDIA GeForce RTX~5070~Ti GPU with an AMD Ryzen~9~9950X3D CPU.
-For each model and initialization we train five models, one per fold, each validated on its own fold (Section~\ref{sec:method-split}) and all with the same seed.
+For each model and initialization we train five models, one per fold, each validated on its own fold (Section~\ref{sec:data}) and all with the same seed.\footnote{Trained weights, predictions and training logs of all runs are available at \href{https://www.kaggle.com/models/vhrabar/lvg}{\texttt{kaggle.com/models/vhrabar/lvg}}.}
 Training follows Section~\ref{subsec:method-training} with the settings in Table~\ref{tab:hparams}.
 The ResNets come from TorchVision~\cite{TorchVision_maintainers_and_contributors_TorchVision_PyTorch_s_Computer_2016}, the U-Net from Segmentation Models PyTorch~\cite{Iakubovskii:2019} with a classification head on the encoder (global average pooling, dropout 0.2), and ViT-S/16 from timm~\cite{rw2019timm} with the AugReg weights~\cite{steiner2022trainvitdataaugmentation}, which suit fine-tuning on small datasets, and stochastic depth of 0.1.
 
