@@ -21,8 +21,8 @@ original images. Last step of all transformations was to convert images into PyT
 
 \paragraph{U-Net}
 
-For the U-Net architecture we chose a ResNet-34 encoder which resulted in a model with 24.4M parameters. The model is taken from Segmentation Models PyTorch~\cite{Iakubovskii:2019} and extended
-with a classification head consisting of global average pooling, dropout with a rate of 0.2 and a linear layer with seven outputs. Pretrained runs use ImageNet weights for the encoder.
+U-Net~\cite{ronneberger2015unet} is an encoder-decoder network designed for segmentation: the encoder compresses the image into increasingly abstract features, and the decoder upsamples them back to full resolution, with skip connections that pass the encoder features of each scale to the decoder to preserve fine spatial detail.
+We use a ResNet-34 encoder, so that the model shares its feature extractor with the ResNet-34 and differs from it only by the decoder, resulting in 24.4M parameters.
 
 \paragraph{Vision Transformer}
 
