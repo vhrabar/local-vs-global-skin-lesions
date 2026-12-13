@@ -11,7 +11,9 @@ variations in image quality. The same geometric transformations were applied to 
 
 \paragraph{Convolutional Networks}
 
-... TorchVision~\cite{TorchVision_maintainers_and_contributors_TorchVision_PyTorch_s_Computer_2016} ...
+Convolutional neural networks (CNNs) are neural networks that use learnable convolutional filters to extract local spatial features, with the receptive field gradually increasing with depth.
+Residual Networks (ResNets) are CNN architectures that use skip connections to facilitate gradient propagation and enable the training of deeper networks.
+We use ResNet-18, ResNet-34, and ResNet-50 from TorchVision~\cite{TorchVision_maintainers_and_contributors_TorchVision_PyTorch_s_Computer_2016} with 11.2M, 21.3M, and 23.5M parameters, respectively, to investigate the effect of network depth on classification performance and computational cost.
 
 \paragraph{U-Net}
 
