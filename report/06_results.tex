@@ -1,0 +1,57 @@
+\begin{table}[t]
+\caption{Test Performance by Model and Initialization, Mean $\pm$ Std over Five Folds; Last Column: Mean Validation Macro-F1}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llccccc}
+\hline
+Model & Init & Macro-F1 & Bal.\ acc. & Acc. & AUC & Val \\
+\hline
+U-Net & ImageNet & .730$\pm$.012 & .727$\pm$.035 & .843$\pm$.004 & .953$\pm$.005 & .729 \\
+ViT-S/16 & ImageNet & .721$\pm$.030 & .724$\pm$.030 & .835$\pm$.004 & .942$\pm$.005 & .753 \\
+\hline
+U-Net & Scratch & .625$\pm$.019 & .622$\pm$.023 & .797$\pm$.005 & .940$\pm$.007 & .646 \\
+ViT-S/16 & Scratch & .528$\pm$.027 & .531$\pm$.033 & .767$\pm$.005 & .924$\pm$.007 & .573 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Per-Class Test Recall by Model and Initialization, Mean over Five Folds}
+\label{tab:recall}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccc}
+\hline
+Model & Init & akiec & bcc & bkl & df & mel & nv & vasc \\
+\hline
+U-Net & ImageNet & .604 & .808 & .600 & .714 & .559 & .943 & .863 \\
+ViT-S/16 & ImageNet & .600 & .849 & .590 & .586 & .578 & .928 & .937 \\
+\hline
+U-Net & Scratch & .404 & .754 & .499 & .557 & .479 & .923 & .737 \\
+ViT-S/16 & Scratch & .320 & .523 & .414 & .286 & .417 & .925 & .832 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Model Size and Computational Cost$^{*}$}
+\label{tab:efficiency}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccccc}
+\hline
+& & & \multicolumn{2}{c}{Latency (ms)} & & \multicolumn{2}{c}{VRAM (MiB)} \\
+Model & Params & GFLOPs & GPU & CPU & Img/s & Infer & Train \\
+\hline
+U-Net & 24.4M & 12.0 & 2.07 & 10.1 & 1357 & 1872 & 3153 \\
+ViT-S/16 & 21.7M & 9.2 & 2.30 & 10.9 & 1691 & 523 & 2667 \\
+\hline
+\end{tabular}
+
+\vspace{3pt}
+\parbox{\columnwidth}{\scriptsize\raggedright $^{*}$Measured on an NVIDIA GeForce RTX~5070~Ti and an AMD Ryzen~9~9950X3D. Latency is the median at batch size 1; throughput and VRAM use batch size 64.}
+\end{table}
