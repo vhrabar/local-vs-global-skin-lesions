@@ -228,7 +228,7 @@ def run_benchmark(
     if cpu_threads is not None:
         torch.set_num_threads(cpu_threads)
     in_channels = 4 if config.data.use_mask else 3
-    model = build_model(config.model.name, False, NUM_CLASSES, in_channels).to(device)
+    model = build_model(config.model.name, False, NUM_CLASSES, in_channels, config.model.drop_path).to(device)
 
     results: dict[str, Any] = {
         "model": config.model.name,

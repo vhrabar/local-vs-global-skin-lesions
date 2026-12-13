@@ -24,7 +24,10 @@ SELECTION_METRIC = "macro_f1"
 
 
 def build_criterion(config: ExperimentConfig, train_frame: pl.DataFrame, device: torch.device) -> nn.Module:
-    return nn.CrossEntropyLoss(weight=class_weights(train_frame, config.train.class_weights).to(device))
+    return nn.CrossEntropyLoss(
+        weight=class_weights(train_frame, config.train.class_weights).to(device),
+        label_smoothing=config.train.label_smoothing,
+    )
 
 
 def build_optimizer(config: ExperimentConfig, model: nn.Module) -> Optimizer:
@@ -165,7 +168,7 @@ def fit(
         append_history(out_dir, row)
         history.append(row)
 
-        if patience and stale >= patience:
+        if patience and stale >= patience and epoch + 1 >= config.train.min_epochs:
             break
     return history
 
