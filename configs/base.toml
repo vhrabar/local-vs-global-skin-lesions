@@ -4,11 +4,12 @@ split_file = "splits/ham10k_lesion_5fold_seed42.csv"
 fold = 0
 image_size = 224
 use_mask = false
-num_workers = 4
+num_workers = 8
 
 [model]
 name = "resnet18"
 pretrained = true
+drop_path = 0.0
 
 [train]
 seed = 0
@@ -23,4 +24,6 @@ amp = true
 # none | inverse | sqrt_inverse | effective_number
 class_weights = "none"
 early_stopping_patience = 7
+min_epochs = 20
+label_smoothing = 0.0
 deterministic = false

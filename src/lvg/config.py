@@ -29,6 +29,7 @@ class DataConfig:
 class ModelConfig:
     name: str
     pretrained: bool
+    drop_path: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,8 @@ class TrainConfig:
     class_weights: str
     early_stopping_patience: int
     deterministic: bool
+    min_epochs: int = 0
+    label_smoothing: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -79,14 +82,32 @@ def load_config(path: Path, overrides: Sequence[str] = ()) -> ExperimentConfig:
     """
     Load a TOML config -> apply overrrides and rsolve
 
-    :param path: TOML file
+    :param path: TOML file, may inherit from another one with `extends`
     :param overrides:
     :return: resolved config
     """
-    with path.open("rb") as f:
-        config = ExperimentConfig.from_dict(tomllib.load(f))
+    config = ExperimentConfig.from_dict(read_toml(path))
     config = apply_overrides(config, overrides)
     return replace(config, data=replace(config.data, root=str(resolve_data_root(config.data.root))))
+
+
+def read_toml(path: Path) -> dict[str, dict[str, Any]]:
+    """
+    Read a TOML config; a top-level `extends = "other.toml"` (relative to this file) is read first and this file's
+    values replace its values key by key, so a child only lists what differs.
+
+    :param path: TOML file
+    :return: one mapping per section
+    """
+    with path.open("rb") as f:
+        raw = tomllib.load(f)
+    parent = raw.pop("extends", None)
+    if parent is None:
+        return raw
+    merged = read_toml(path.parent / parent)
+    for section, values in raw.items():
+        merged.setdefault(section, {}).update(values)
+    return merged
 
 
 def apply_overrides(config: ExperimentConfig, overrides: Sequence[str]) -> ExperimentConfig:
