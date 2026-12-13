@@ -2,14 +2,14 @@
 
 \subsection{Preprocessing and Augmentation}\label{sec:method-augmentation}
 
-Regarding the preprocessing and augmentation of the dataset images, we used several methods motivated by the data analysis from the previous phase. We resized the images to 224x224 pixels 
+Regarding the preprocessing and augmentation of the dataset images, we used several methods motivated by the data analysis from the previous phase. We resized the images to 224x224 pixels
 using random resized cropping for the training split to improve generalization and deterministic resizing for the validation and test splits to ensure consistent evaluation across
 different models and runs. For the deterministic resizing we compared 3 different methods: squash, center-crop and resize-and-pad. We decided to use center-crop because squash changes
-the original lesion proportions and resize-and-pad adds artificial borders which take up a significant part of the image. We also added normalization to the images to improve training stability 
-and compatibility with pretrained weights using different statistics for pretrained models and models trained from scratch. For geometric augmentations we used D4 transformations 
-for rotations and reflections and affine transformations for rotation, scaling and shearing. We also changed image properties: brightness, contrast, saturation and hue. Additionally, we 
-implemented synthetic vignette to reduce model's dependence on dark corners. Image quality was augmented using Gaussian blur to simulate focus differences and image compression to simulate 
-information loss and compression artifacts. Geometric augmentations were applied to images and corresponding segmentation masks together, while remaining augmentations were applied only to the 
+the original lesion proportions and resize-and-pad adds artificial borders which take up a significant part of the image. We also added normalization to the images to improve training stability
+and compatibility with pretrained weights using different statistics for pretrained models and models trained from scratch. For geometric augmentations we used D4 transformations
+for rotations and reflections and affine transformations for rotation, scaling and shearing. We also changed image properties: brightness, contrast, saturation and hue. Additionally, we
+implemented synthetic vignette to reduce model's dependence on dark corners. Image quality was augmented using Gaussian blur to simulate focus differences and image compression to simulate
+information loss and compression artifacts. Geometric augmentations were applied to images and corresponding segmentation masks together, while remaining augmentations were applied only to the
 original images. Last step of all transformations was to convert images into PyTorch tensors.
 
 
@@ -26,18 +26,15 @@ with a classification head consisting of global average pooling, dropout with a 
 
 \paragraph{Vision Transformer}
 
-As the transformer representative we chose ViT-S/16~\cite{dosovitskiy2021imageworth16x16words}, whose 21.7M parameters sit between ResNet-34 and ResNet-50, so that differences are not explained by capacity alone.
-It is taken from HF PyTorch Image Models~\cite{rw2019timm}; pretrained runs use the ImageNet-1k AugReg weights~\cite{steiner2022trainvitdataaugmentation}, and all runs use stochastic depth with a maximum drop rate of 0.1 to reduce overfitting on relatively small dataset.
+ViT-S/16~\cite{dosovitskiy2021imageworth16x16words} splits the image into $16\times16$ patches, processes them as a token sequence with 12 self-attention blocks, and classifies from a learnable class token.
+Unlike a convolution, whose receptive field grows gradually with depth, self-attention relates every patch to every other patch from the first block on, at the price of a weaker inductive bias that makes ViT dependent on large datasets or pretraining~\cite{dosovitskiy2021imageworth16x16words}.
+With 21.7M parameters, ViT-S sits between ResNet-34 and ResNet-50, so differences are not explained by capacity alone.
 
 \subsection{Training Procedure}\label{subsec:method-training}
 
-All models are trained with the same recipe, so that differences come from the architecture and initialization rather than from tuning.
-We minimize cross-entropy with label smoothing of 0.1 and without class weights, using AdamW~\cite{loshchilov2019decoupledweightdecayregularization} with a weight decay of 0.05, a batch size of 64, and $224\times224$ inputs.
-The learning rate warms up linearly over two epochs and then follows a cosine decay to zero.
-Pretrained models use a learning rate of $10^{-4}$ and at most 30 epochs, to adapt the ImageNet features without overwriting them; models trained from scratch use $3\times10^{-4}$ and at most 100 epochs, since random weights need considerably more updates to converge.
-After each epoch the model is evaluated on the validation fold, and the checkpoint with the highest validation macro-F1 is kept.
-Training stops early when macro-F1 has not improved for 7 epochs (20 from scratch), but never before epoch 20, so that noisy early epochs do not end a run prematurely.
-We use mixed precision and clip gradients to a norm of 1.0.
+All models are trained with the same recipe (Table~\ref{tab:hparams}), using AdamW~\cite{loshchilov2019decoupledweightdecayregularization} and cross-entropy without class weights, so that differences come from the architecture and initialization rather than from tuning.
+Pretrained models use a lower learning rate and fewer epochs to adapt the ImageNet features without overwriting them, while random weights need considerably more updates to converge.
+The checkpoint with the highest validation macro-F1 is kept, and training stops early when it no longer improves, but never before epoch 20, so that noisy early epochs do not end a run prematurely.
 
 \subsection{Evaluation}\label{subsec:method-evaluation}
 
