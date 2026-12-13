@@ -2,6 +2,16 @@
 
 \subsection{Preprocessing and Augmentation}\label{sec:method-augmentation}
 
+Regarding the preprocessing and augmentation of the dataset images, we used several methods motivated by the data analysis from the previous phase. We resized the images to 224x224 pixels 
+using random resized cropping for the training split to improve generalization and deterministic resizing for the validation and test splits to ensure consistent evaluation across
+different models and runs. For the deterministic resizing we compared 3 different methods: squash, center-crop and resize-and-pad. We decided to use center-crop because squash changes
+the original lesion proportions and resize-and-pad adds artificial borders which take up a significant part of the image. We also added normalization to the images to improve training stability 
+and compatibility with pretrained weights using different statistics for pretrained models and models trained from scratch. For geometric augmentations we used D4 transformations 
+for rotations and reflections and affine transformations for rotation, scaling and shearing. We also changed image properties: brightness, contrast, saturation and hue. Additionally, we 
+implemented synthetic vignette to reduce model's dependence on dark corners. Image quality was augmented using Gaussian blur to simulate focus differences and image compression to simulate 
+information loss and compression artifacts. Geometric augmentations were applied to images and corresponding segmentation masks together, while remaining augmentations were applied only to the 
+original images. Last step of all transformations was to convert images into PyTorch tensors.
+
 
 \subsection{Models}\label{sec:method-models}
 
