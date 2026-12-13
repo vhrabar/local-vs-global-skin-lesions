@@ -18,10 +18,24 @@
 As the transformer representative we chose ViT-S/16~\cite{dosovitskiy2021imageworth16x16words}, whose 21.7M parameters sit between ResNet-34 and ResNet-50, so that differences are not explained by capacity alone.
 It is taken from HF PyTorch Image Models~\cite{rw2019timm}; pretrained runs use the ImageNet-1k AugReg weights~\cite{steiner2022trainvitdataaugmentation}, and all runs use stochastic depth with a maximum drop rate of 0.1 to reduce overfitting on relatively small dataset.
 
-\subsection{Training Procedure}\label{sec:method-training}
+\subsection{Training Procedure}\label{subsec:method-training}
 
+All models are trained with the same recipe, so that differences come from the architecture and initialization rather than from tuning.
+We minimize cross-entropy with label smoothing of 0.1 and without class weights, using AdamW~\cite{loshchilov2019decoupledweightdecayregularization} with a weight decay of 0.05, a batch size of 64, and $224\times224$ inputs.
+The learning rate warms up linearly over two epochs and then follows a cosine decay to zero.
+Pretrained models use a learning rate of $10^{-4}$ and at most 30 epochs, to adapt the ImageNet features without overwriting them; models trained from scratch use $3\times10^{-4}$ and at most 100 epochs, since random weights need considerably more updates to converge.
+After each epoch the model is evaluated on the validation fold, and the checkpoint with the highest validation macro-F1 is kept.
+Training stops early when macro-F1 has not improved for 7 epochs (20 from scratch), but never before epoch 20, so that noisy early epochs do not end a run prematurely.
+We use mixed precision and clip gradients to a norm of 1.0.
 
-\subsection{Evaluation}\label{sec:method-evaluation}
+\subsection{Evaluation}\label{subsec:method-evaluation}
 
+All models are evaluated on the held-out test set of 1,520 images from 1,120 lesions, which is used neither for training nor for model selection.
+The predicted class is the one with the highest probability.
+Because of the strong class imbalance, macro-F1 is our primary metric, used both for checkpoint selection and for comparing models.
+We also report balanced accuracy, accuracy, and macro-AUC (Table~\ref{tab:results}), per-class recall (Table~\ref{tab:recall}), and confusion matrices (Fig.~\ref{fig:confusion}).
+Each metric is reported as mean and standard deviation over the five fold models.
+For single runs, 95\% confidence intervals are estimated with a percentile bootstrap over 1,000 resamples of lesions, keeping all images of a lesion together so that repeated images do not narrow the intervals.
+Per-class results for df and vasc rest on only 11 and 14 test lesions and are therefore highly variable.
 
 \subsection{Efficiency Measurement}\label{sec:method-efficiency}
