@@ -90,7 +90,7 @@ def export_results_table(
     output_path: Path,
     split: str = "test",
 ) -> pl.DataFrame:
-    """Export run results and statistics across seeds."""
+    """Export run results and statistics across folds and seeds."""
     rows = []
     groups = {}
 
@@ -100,6 +100,7 @@ def export_results_table(
 
         settings = config.to_dict()
         settings["train"].pop("seed")
+        settings["data"].pop("fold")
         group = json.dumps(settings, sort_keys=True)
 
         row = {
@@ -125,12 +126,13 @@ def export_results_table(
     if not rows:
         raise ValueError("No evaluated runs found")
 
-    # Aggregate runs with identical settings except for the seed.
+    # Aggregate runs with identical settings except for the fold and seed.
     for runs in groups.values():
         aggregated = aggregate_seed_metrics([metrics for _, metrics in runs])
 
         for row, _ in runs:
-            row["n_seeds"] = len(runs)
+            row["n_folds"] = len({r["fold"] for r, _ in runs})
+            row["n_seeds"] = len({r["seed"] for r, _ in runs})
 
             for name, stats in aggregated.items():
                 row[f"{name}_mean"] = stats["mean"]

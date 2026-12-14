@@ -58,7 +58,9 @@ def setup(config: ExperimentConfig, device: torch.device) -> tuple[dict[str, HAM
     set_seeds(config.train.seed, config.train.deterministic)
     loaders = build_dataloaders(config)
     in_channels = 4 if config.data.use_mask else 3
-    model = build_model(config.model.name, config.model.pretrained, in_channels=in_channels).to(device)
+    model = build_model(config.model.name, config.model.pretrained, in_channels=in_channels, drop_path=config.model.drop_path).to(
+        device
+    )
     criterion = build_criterion(config, loaders["train"].frame, device)
     return loaders, model, criterion
 
@@ -207,7 +209,7 @@ def parse_args() -> Namespace:
     eval_p.add_argument("--split", choices=("val", "test"), default="test")
     eval_p.set_defaults(func=evaluate_cmd)
 
-    export_p = subparsers.add_parser("export", help="table of evaluated runs with mean/std across seeds")
+    export_p = subparsers.add_parser("export", help="table of evaluated runs with mean/std across folds and seeds")
     export_p.add_argument("--runs-root", type=Path, default=RUNS_ROOT, help="parent directory of runs")
     export_p.add_argument("--split", choices=("val", "test"), default="test")
     export_p.add_argument("--output", type=Path, default=None, help="default: <runs-root>/results_<split>.csv")

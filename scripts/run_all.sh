@@ -1,19 +1,19 @@
 #!/bin/bash
 set -o pipefail
 
-models="vit unet"
+models="vit unet resnet18 resnet34 resnet50"
 folds=(0 1 2 3 4)
-seed=0
 group=${1:-cuda}
 upload=${2:-1}
 
 mkdir -p logs
+: > logs/failed.txt
 
 for m in $models; do
-  for pt in true false; do
+  for cfg in configs/models/$m.toml configs/models/${m}_scratch.toml; do
     for f in "${folds[@]}"; do
-      echo "=== $m pretrained=$pt fold=$f"
-      uv run --group $group lvg train model.name=$m model.pretrained=$pt data.fold=$f train.seed=$seed 2>&1 | tee logs/${m}_${pt}_f${f}.log || echo "FAILED $m $pt $f" >> logs/failed.txt
+      echo "=== $cfg fold=$f"
+      uv run --group $group lvg train --config $cfg data.fold=$f 2>&1 | tee logs/$(basename $cfg .toml)_f${f}.log || echo "FAILED $cfg $f" >> logs/failed.txt
     done
   done
   if [ "$upload" = 1 ]; then
